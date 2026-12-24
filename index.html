@@ -470,7 +470,7 @@ select:hover,.sw input:hover{border-color:var(--text)}
 </div></header>
 <main id="v-home" class="view home">
  <section class="ct" aria-label="3D map of Toronto"><div id="cmap"></div><p id="cmsg" role="status">Loading the 3D map of Toronto…</p><div class="ct-in">
-  <div class="ct-p"><h1>Explore Toronto in 3D</h1><p class="lede">The whole city, from Etobicoke to the Rouge: more than 400,000 buildings, 158 neighbourhoods and every subway line. <span class="ms">Move with W, A, S and D or by dragging. Scroll to zoom. Hold the right mouse button to turn.</span><span class="tc">Use two fingers to move, turn and tilt.</span></p>
+  <div class="ct-p"><h1>Explore Toronto in 3D</h1><p class="lede">The whole city, from Etobicoke to the Rouge: more than 400,000 buildings, 158 neighbourhoods and every subway line. <span class="ms">Move with W, A, S and D or by dragging. Scroll to zoom. Turn all the way around with Q and E, or press the scroll wheel and drag.</span><span class="tc">Use two fingers to move, turn and tilt.</span></p>
    <div class="cs"><input id="cq" type="text" role="combobox" aria-label="Find a place, station or neighbourhood" aria-expanded="false" aria-controls="cq-l" autocomplete="off" spellcheck="false" placeholder="Find a place, station or neighbourhood"><ul class="sug" id="cq-l" role="listbox" hidden></ul></div>
    <div id="cdist" role="group" aria-label="Part of the city"></div>
    <div id="ccard" aria-live="polite"></div>
@@ -1867,9 +1867,12 @@ async function boot(){if(map||boot.b)return;boot.b=1;const msg=$q("#cmsg");
    if(meas){const h=q(["hood3"])[0];if(h){hood(HD[h.properties.i],false);return}}
    const b=map.getZoom()>12.6&&q(["cnt","bld"])[0];if(b){building(b,e.lngLat);return}const h=q(["hood-hit"])[0];if(h)hood(HD[h.properties.i],false)});
   map.on("mousemove",e=>{map.getCanvas().style.cursor=map.queryRenderedFeatures(e.point,{layers:["st","dev","cnt","bld","hood3"]}).length?"pointer":""});
-  map.on("dragstart",stopTour);map.on("wheel",stopTour);
-  const DIR={KeyW:[0,-1],KeyA:[-1,0],KeyS:[0,1],KeyD:[1,0]},held=new Set();let last=0;
-  const step3=t=>{if(!held.size)return;const d=.6*Math.min(50,t-last);last=t;let x=0,y=0;held.forEach(k=>{x+=DIR[k][0];y+=DIR[k][1]});if(x||y)map.panBy([x*d,y*d],{duration:0});requestAnimationFrame(step3)};
+  map.on("dragstart",stopTour);map.on("wheel",stopTour);map.on("rotatestart",e=>e.originalEvent&&stopTour());
+  const cv=map.getCanvas();cv.addEventListener("mousedown",e=>{if(e.button===1)e.preventDefault()}); // no browser autoscroll
+  cv.addEventListener("pointerdown",e=>{if(e.button===1){stopTour();cv.setPointerCapture(e.pointerId)}});
+  cv.addEventListener("pointermove",e=>{if(e.buttons&4)map.jumpTo({bearing:map.getBearing()+e.movementX*.5,pitch:Math.max(0,Math.min(78,map.getPitch()-e.movementY*.4))})});
+  const DIR={KeyW:[0,-1],KeyA:[-1,0],KeyS:[0,1],KeyD:[1,0],KeyQ:[0,0,-1],KeyE:[0,0,1]},held=new Set();let last=0;
+  const step3=t=>{if(!held.size)return;const d=.6*Math.min(50,t-last);last=t;let x=0,y=0,r=0;held.forEach(k=>{x+=DIR[k][0];y+=DIR[k][1];r+=DIR[k][2]||0});if(x||y)map.panBy([x*d,y*d],{duration:0});if(r)map.jumpTo({bearing:map.getBearing()+r*d*.12});requestAnimationFrame(step3)};
   addEventListener("keydown",e=>{if(!DIR[e.code]||e.repeat||e.ctrlKey||e.metaKey||e.altKey||$q("#v-home").hidden||e.target.closest?.("input:not([type=checkbox]),select,textarea"))return;stopTour();if(!held.size){last=performance.now();requestAnimationFrame(step3)}held.add(e.code)});
   addEventListener("keyup",e=>held.delete(e.code));addEventListener("blur",()=>held.clear())}
  catch(e){msg.hidden=false;msg.innerHTML=`<b>The 3D map could not load.</b> ${e.message==="webgl"?"This browser has 3D graphics (WebGL 2) turned off.":"Check your connection and reload the page."} Search, places and neighbourhood figures still work.`}}
