@@ -470,7 +470,7 @@ select:hover,.sw input:hover{border-color:var(--text)}
 </div></header>
 <main id="v-home" class="view home">
  <section class="ct" aria-label="3D map of Toronto"><div id="cmap"></div><p id="cmsg" role="status">Loading the 3D map of Toronto…</p><div class="ct-in">
-  <div class="ct-p"><h1>Explore Toronto in 3D</h1><p class="lede">The whole city, from Etobicoke to the Rouge: more than 400,000 buildings, 158 neighbourhoods and every subway line. <span class="ms">Drag to move. Hold the right mouse button to turn.</span><span class="tc">Use two fingers to move, turn and tilt.</span></p>
+  <div class="ct-p"><h1>Explore Toronto in 3D</h1><p class="lede">The whole city, from Etobicoke to the Rouge: more than 400,000 buildings, 158 neighbourhoods and every subway line. <span class="ms">Move with W, A, S and D or by dragging. Scroll to zoom. Hold the right mouse button to turn.</span><span class="tc">Use two fingers to move, turn and tilt.</span></p>
    <div class="cs"><input id="cq" type="text" role="combobox" aria-label="Find a place, station or neighbourhood" aria-expanded="false" aria-controls="cq-l" autocomplete="off" spellcheck="false" placeholder="Find a place, station or neighbourhood"><ul class="sug" id="cq-l" role="listbox" hidden></ul></div>
    <div id="cdist" role="group" aria-label="Part of the city"></div>
    <div id="ccard" aria-live="polite"></div>
@@ -1861,13 +1861,17 @@ const nz=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f’'.]/g,"")
  inp.onkeydown=e=>{if(ul.hidden)return;if((e.key==="ArrowDown"||e.key==="ArrowUp")&&it.length){e.preventDefault();ai=(ai+(e.key==="ArrowDown"?1:-1)+it.length)%it.length;draw()}else if(e.key==="Enter"&&it[ai]){e.preventDefault();go1(it[ai])}else if(e.key==="Escape")close()};
  ul.onmousedown=e=>{e.preventDefault();const l=e.target.closest("[data-i]");if(l)go1(it[+l.dataset.i])};inp.onblur=()=>setTimeout(close,120)})();
 async function boot(){if(map||boot.b)return;boot.b=1;const msg=$q("#cmsg");
- try{map=await make(box,tm,{center:[-79.378,43.712],zoom:9.3,pitch:25,bearing:0,padding:pad()});await loaded(map);ready=true;msg.hidden=true;light(map,tm);if(pend){const p=pend;pend=null;fly(p)}else if(meas)measure(meas);else home3();
+ try{map=await make(box,tm,{center:[-79.378,43.712],zoom:9.3,pitch:25,bearing:0,padding:pad(),cooperativeGestures:!matchMedia("(pointer:fine)").matches});await loaded(map);ready=true;msg.hidden=true;light(map,tm);if(pend){const p=pend;pend=null;fly(p)}else if(meas)measure(meas);else home3();
   map.on("click",e=>{const q=l=>map.queryRenderedFeatures(e.point,{layers:l});const r=8,s=map.queryRenderedFeatures([[e.point.x-r,e.point.y-r],[e.point.x+r,e.point.y+r]],{layers:["st"]})[0];
    if(s){station(s.properties.n);return}const d=q(["dev"])[0];if(d){stopTour();clearSel();const c=d.geometry.coordinates,h=hoodAt(c),n=near(c);setCard(`<p class="kd">Proposed homes</p><h2>${fmt(d.properties.u)} homes</h2><p>Named in an active rezoning file${h?" in "+esc(h.n):""}. The nearest station is <a href="${hrefSt(n.a.n)}">${esc(n.a.n)}</a>, about ${fmt(Math.round(n.m/10)*10)} m away.</p>`);return}
    if(meas){const h=q(["hood3"])[0];if(h){hood(HD[h.properties.i],false);return}}
    const b=map.getZoom()>12.6&&q(["cnt","bld"])[0];if(b){building(b,e.lngLat);return}const h=q(["hood-hit"])[0];if(h)hood(HD[h.properties.i],false)});
   map.on("mousemove",e=>{map.getCanvas().style.cursor=map.queryRenderedFeatures(e.point,{layers:["st","dev","cnt","bld","hood3"]}).length?"pointer":""});
-  map.on("dragstart",stopTour)}
+  map.on("dragstart",stopTour);map.on("wheel",stopTour);
+  const DIR={KeyW:[0,-1],KeyA:[-1,0],KeyS:[0,1],KeyD:[1,0]},held=new Set();let last=0;
+  const step3=t=>{if(!held.size)return;const d=.6*Math.min(50,t-last);last=t;let x=0,y=0;held.forEach(k=>{x+=DIR[k][0];y+=DIR[k][1]});if(x||y)map.panBy([x*d,y*d],{duration:0});requestAnimationFrame(step3)};
+  addEventListener("keydown",e=>{if(!DIR[e.code]||e.repeat||e.ctrlKey||e.metaKey||e.altKey||$q("#v-home").hidden||e.target.closest?.("input:not([type=checkbox]),select,textarea"))return;stopTour();if(!held.size){last=performance.now();requestAnimationFrame(step3)}held.add(e.code)});
+  addEventListener("keyup",e=>held.delete(e.code));addEventListener("blur",()=>held.clear())}
  catch(e){msg.hidden=false;msg.innerHTML=`<b>The 3D map could not load.</b> ${e.message==="webgl"?"This browser has 3D graphics (WebGL 2) turned off.":"Check your connection and reload the page."} Search, places and neighbourhood figures still work.`}}
 if(!$q("#v-home").hidden)boot();else new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();boot()}}).observe(box);
 setCard(ALL);
