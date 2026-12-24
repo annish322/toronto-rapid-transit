@@ -293,6 +293,18 @@ p{margin:0 0 10px}
 .fl{margin-top:34px;padding-top:18px;border-top:1px solid var(--navy3);font-size:.82rem;color:#9db6cd;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){.xc,.row2,.b2,.hero2 .bg,.hero2 .art{transition:none}.xm img{animation:none}}
 @media(min-width:1000px){#stn{top:76px;max-height:calc(100vh - 96px)}}
+
+/* v3 */
+.upl.tl-on{opacity:1;stroke-width:10}.upl.tl-rep{opacity:.65;stroke-dasharray:1 12}.upl.tl-off{opacity:.14}.us.tl-off{opacity:.14}.us.tl-rep{opacity:.65}
+#yb{margin-bottom:16px}#yb h2{margin:0 0 8px}.ybg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:12px}.ybg h3{margin:0 0 6px;font-size:.95rem}.ybg ul{margin:0;padding-left:18px}
+.enc details{border-top:1px solid var(--border);padding:8px 0}.enc summary{cursor:pointer}.enc p{margin:6px 0}
+.pj .dl dd{margin:0}
+.dt{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.dt article{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.dtp{position:relative;aspect-ratio:3/2;background:var(--navy2)}.dtp img{width:100%;height:100%;object-fit:cover;display:block}
+.dtp .cr{position:absolute;right:0;bottom:0;background:rgba(0,0,0,.7);color:#fff;font-size:11px;padding:2px 6px}.dtp .cr a{color:#fff}
+.dt h3{margin:12px 16px 4px}.dt p{margin:0 16px 14px}
+.gd{margin-top:28px;border:2px solid var(--accent);border-radius:12px;padding:20px;background:var(--panel)}
 </style>
 </head>
 <body>
@@ -318,6 +330,8 @@ p{margin:0 0 10px}
   <a href="#discover"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="M16 9 V16 L21 19"/></svg><b>Transit history</b><span>How the network grew, and why.</span></a>
   <a href="#explore/trip" id="gotrip"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 11 H25 L20 6 M27 21 H7 L12 26"/></svg><b>Trip explorer</b><span>Route, transfers and stops passed.</span></a>
  </div></div></section>
+ <section class="hs2 plain" aria-labelledby="h-dt"><div class="h-in"><div class="sh"><div><h2 id="h-dt">Downtown Toronto by transit</h2><p>Downtown sits inside the U of Line 1, with Union Station at the bottom. These landmarks are easy to reach without a car. Line 1 runs up both Yonge Street and University Avenue, and streetcars cover the east–west streets.</p></div></div><div class="dt" id="dtown"></div>
+ <div class="gd"><h3>Downtown by Transit: printable walking guide · $5.99 CAD</h3><p>A half-day route in order, with the station to start at, each stop along the way and where to head home. A PDF you can save to your phone or print.</p><p id="gdbuy"><strong>Not on sale yet.</strong></p></div></div></section>
  <section class="hs2 gray" aria-labelledby="h-fs"><div class="h-in"><div class="sh"><div><h2 id="h-fs">Featured stations</h2><p>Four stops that show what the network is made of: a rail hub, a crossing, a terminus and a gateway north.</p></div><a class="lk" href="#explore/directory">All stations</a></div><div class="cg f4" id="feat"></div></div></section>
  <section class="hs2 plain" aria-labelledby="h-fu"><div class="h-in"><div class="sh"><div><h2 id="h-fu">Future Toronto</h2><p>What is being built, what is planned and what is only proposed. Dates are targets, not promises.</p></div><a class="lk" href="#future">All projects</a></div><div class="cg f4" id="hproj"></div></div></section>
  <section class="hs2 gray" aria-labelledby="h-di"><div class="h-in"><div class="sh"><div><h2 id="h-di">Discover Toronto transit</h2><p>Short reads on how the subway was built, what sits under the streets and the stories behind the stations.</p></div><a class="lk" href="#discover">All stories</a></div><div class="ed" id="hart"></div></div></section>
@@ -332,11 +346,12 @@ p{margin:0 0 10px}
 <h2>Map</h2><p>The network map is traced from the City of Toronto’s existing and future rapid transit network map. Dashed lines are planned or under construction. Dates for projects that are not yet open can change.</p>
 <h2>Station photos</h2><p>Photos load from Wikipedia and Wikimedia Commons when a station is opened. The photographer and licence are shown under each image. Some stations have no photo yet, and none are shown in place of a missing one.</p>
 <h2>Station history and design</h2><p>Station histories and design notes were written from general knowledge and have not yet been checked against a source for each station. Treat dates and details as a starting point. Per-station source references are planned for the station-profile phase.</p>
-<h2>Live train times</h2><ul><li>TTC subway times are read from the TTC’s public next-train feed when your browser allows it. If it is blocked, links to TransSee are shown instead.</li><li>Times on Lines 5 and 6 can be schedule-based estimates.</li><li>GO times are not shown in the page. GO station cards link to GO Transit’s own pages, GO Tracker and TransSee.</li></ul>
+<h2>Encyclopedia text and project data</h2><p>The encyclopedia entry in each station panel is pulled live from Wikipedia and is licensed CC BY-SA 4.0. It has not been independently checked by this site. Costs and milestones on the project pages come from the sources linked on each page, as of November 12, 2026. Costs are estimates and change, and opening dates are targets, not guarantees.</p><h2>Live train times</h2><ul><li>TTC subway times are read from the TTC’s public next-train feed when your browser allows it. If it is blocked, links to TransSee are shown instead.</li><li>Times on Lines 5 and 6 can be schedule-based estimates.</li><li>GO times are not shown in the page. GO station cards link to GO Transit’s own pages, GO Tracker and TransSee.</li></ul>
 <h2>Data and licences</h2><p>Metrolinx publishes GO Transit schedule data under the Open Government Licence – Ontario – Metrolinx. Check the licence of any dataset or photo before using it commercially.</p>
 <p class="hint">Last reviewed: November 2026</p>
 </main>
 <main id="v-future" class="wrap view" hidden><h2 class="pt">Future Toronto</h2><p class="sub">Transit projects that are planned or being built. Descriptions and dates come from public announcements and can change, so no project here is guaranteed. Check Metrolinx for current status.</p><div class="cards" id="fut"></div></main>
+<main id="v-project" class="wrap view" hidden></main>
 <main id="v-discover" class="wrap view" hidden><h2 class="pt">Discover</h2><p class="sub">How Toronto’s rapid transit grew, in order. Each part lists the stations that opened then. Tap one to see it on the map.</p><div id="tl"></div></main>
 <div class="wrap view" id="v-explore">
   <h2 class="pt">Explore the network</h2>
@@ -908,7 +923,7 @@ async function gallery(s){
  $("#v-home").appendChild($("#fact").closest(".card"));
  const FE=[["Union","Toronto’s main rail hub: Line 1, GO Transit, UP Express and VIA Rail."],["Bloor-Yonge","Where Line 1 and Line 2 cross."],["Vaughan MC","The northwest end of Line 1, opened in 2017 as the first TTC subway stop outside Toronto."],["Mount Dennis","The west end of Line 5, beside the former Kodak Canada site."]];
  $("#feat").innerHTML=FE.map(([n,x])=>`<button type="button" class="fc" data-st="${esc(n)}"><b>${esc(n)}</b><span>${esc(x)}</span></button>`).join("");
- const TT_EX="Explore the network · Toronto Rapid Transit Explorer";const VIEWS=["home","explore","future","discover","about"],TT={home:"Toronto Rapid Transit Explorer: maps, stations, history and future projects",future:"Future Toronto · Toronto Rapid Transit Explorer",discover:"Discover · Toronto Rapid Transit Explorer",explore:"Explore the network · Toronto Rapid Transit Explorer",about:"About & Sources · Toronto Rapid Transit Explorer"};let exInit=false;
+ const TT_EX="Explore the network · Toronto Rapid Transit Explorer";const VIEWS=["home","explore","future","discover","about","project"],TT={home:"Toronto Rapid Transit Explorer: maps, stations, history and future projects",future:"Future Toronto · Toronto Rapid Transit Explorer",discover:"Discover · Toronto Rapid Transit Explorer",explore:"Explore the network · Toronto Rapid Transit Explorer",about:"About & Sources · Toronto Rapid Transit Explorer",project:"Project · Toronto Rapid Transit Explorer"};let exInit=false;
  window.show=function(v,keep){if(!VIEWS.includes(v))v="home";VIEWS.forEach(n=>{$("#v-"+n).hidden=n!==v});
   document.querySelectorAll("#nav a").forEach(a=>a.dataset.v===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   document.title=TT[v];if(v==="explore"&&!exInit){exInit=true;home()}if(!keep)window.scrollTo(0,0)};
@@ -918,7 +933,7 @@ async function gallery(s){
  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-st]");if(b){e.preventDefault();gotoSt(b.dataset.st)}});
  $("#godir").addEventListener("click",()=>setTimeout(()=>{$("#dir").open=true;$("#dir").scrollIntoView()},0));
  $("#gotrip").addEventListener("click",()=>setTimeout(()=>$("#from").scrollIntoView({block:"center"}),0));
- const route=k=>{const[v,a]=decodeURIComponent(location.hash.slice(1)).split("/");if(v==="explore"&&a&&(P[a]||PG[a]||PU[a]))gotoSt(a);else show(v,k)};addEventListener("hashchange",()=>route());
+ const route=k=>{const[v,a]=decodeURIComponent(location.hash.slice(1)).split("/");if(v==="explore"&&a&&(P[a]||PG[a]||PU[a]))gotoSt(a);else if(v==="project"&&a&&window.openProject){window.openProject(a);show("project",k)}else show(v,k)};addEventListener("hashchange",()=>route());
  const _s5=spot;spot=function(s){_s5(s);const el=$("#stn");el.classList.add("open");if(!el.querySelector(".sx"))el.insertAdjacentHTML("afterbegin",`<button class="btn alt sx" type="button">Close ✕</button>`);el.querySelector(".sx").onclick=deselect;if(!$("#v-explore").hidden){history.replaceState(null,"","#explore/"+encodeURIComponent(s));document.title=s+" · Toronto Rapid Transit Explorer";gallery(s)}};
  route(true);
 })();
@@ -984,6 +999,18 @@ async function gallery(s){
  const nTTC=Object.keys(P).length,nGO=Object.keys(PG).length;
  $("#stats").innerHTML=`<li><b>${keys.length}</b>rapid transit lines</li><li><b>${nTTC}</b>TTC stops</li><li><b>${nGO}</b>GO stations</li><li><b>${UP.length}</b>future projects</li>`;
  lazy($("#hero"),async()=>{const d=await leadImg("Toronto");if(!d)return;const im=new Image();im.referrerPolicy="no-referrer";im.onload=()=>{$("#herobg").style.backgroundImage=`url("${d.src}")`;$("#hero").classList.add("hasph");const c=$("#herocr");c.hidden=false;c.innerHTML=`Photo: ${esc(d.artist||"Wikimedia Commons")} · <a href="https://commons.wikimedia.org/wiki/File:${enc(d.file)}" target="_blank" rel="noopener">${esc(d.lic)}</a>`};im.src=d.src});
+ // ---- downtown landmarks ----
+ const GUIDE_URL=""; // paste your Gumroad or Ko-fi product link here
+ if(GUIDE_URL)$("#gdbuy").innerHTML=`<a class="b2 pri" href="${GUIDE_URL}" target="_blank" rel="noopener">Buy the guide</a>`;
+ [["CN Tower","CN Tower","Union","Completed in 1976 and 553 m tall. Walk west from Union."],
+ ["Union Station","Union Station (Toronto)","Union","The current building opened in 1927 and links the subway, GO Transit, VIA Rail and the UP Express."],
+ ["Rogers Centre","Rogers Centre","Union","Opened in 1989 as SkyDome, home of the Blue Jays. Just past the CN Tower."],
+ ["Toronto City Hall","Toronto City Hall","Queen","Viljo Revell’s curved towers opened in 1965, facing Nathan Phillips Square."],
+ ["Old City Hall","Old City Hall (Toronto)","Queen","E. J. Lennox’s sandstone landmark, completed in 1899, with its tall clock tower."],
+ ["Eaton Centre","Toronto Eaton Centre","Queen","A glass-roofed shopping centre along Yonge Street, first opened in 1977."],
+ ["St. Lawrence Market","St. Lawrence Market","King","A market site since 1803, known for its food vendors. Walk southeast from King."],
+ ["Distillery District","Distillery District","King","Victorian buildings of the former Gooderham and Worts distillery. Take a streetcar east from King."]
+ ].forEach(([n,w,st,t])=>{const a=document.createElement("article");a.innerHTML=`<div class="dtp"></div><h3>${n}</h3><p>${t}</p><p><a href="#explore/${st}">Nearest subway: ${st}</a></p>`;$("#dtown").append(a);const b=a.firstChild;lazy(b,async()=>fill(b,await leadImg(w),n))});
  // ---- featured stations ----
  const FEAT=["Union","Bloor-Yonge","Finch","Vaughan MC"].filter(s=>P[s]&&SF[s]);
  $("#feat").innerHTML=FEAT.map(s=>{const ls=lines(s),go=(TRM[s]||[]).filter(x=>/ GO$/.test(x)),sc=ST.filter(r=>r[2].includes(s+" Station")).map(r=>r[0]);
@@ -1079,6 +1106,116 @@ async function gallery(s){
  // initial render through the wrapped router
  dispatchEvent(new HashChangeEvent("hashchange"));
 })();
+// ===== v3: encyclopedia text (Wikipedia), expansion timeline, project pages =====
+(function(){
+const SL=["ontario-line","yonge-north","scarborough","eglinton-west","waterfront-west","waterfront-east","sheppard-east"];
+const U=(t,h)=>[t,h];
+const PJ=[
+{lab:"Under construction",tg:2031,rep:null,tn:"Official target 2031. Metrolinx’s CEO has said the early 2030s.",wiki:"Ontario Line",
+ cost:"The 2019 estimate was $10.9 billion. In June 2024 the estimate rose to $27.2 billion, which includes property acquisition and operating costs (Global News, citing Metrolinx).",
+ ben:"",ms:["2019: announced as part of the province’s transit plan, to link Ontario Place with the Ontario Science Centre (CBC)."],
+ src:[U("Global News: Scarborough Subway Extension cost increase","https://globalnews.ca/news/11255440/scarborough-subway-extension-cost-increase/amp"),U("CBC: the 2019 transit plan","https://www.cbc.ca/1.5091916")]},
+{lab:"Under construction",tg:null,rep:2035,tn:"No official opening date found. Reports in May 2026 suggest the mid-2030s, and it is meant to open after the Ontario Line.",wiki:"Yonge North Subway Extension",
+ cost:"Initially estimated at $5.6 billion. Infrastructure Ontario estimates the stations, rail and systems package alone at more than $4 billion, with a project alliance agreement expected between January and March 2027.",
+ ben:"Metrolinx estimates more than 90,000 additional daily trips, travel times cut by up to 22 minutes and 4,800 tonnes less greenhouse gas a year. The federal government is investing over $2 billion.",
+ ms:["July 2026: excavation of the tunnel launch shaft was completed (Government of Canada).","October 26, 2026: the first of two tunnel boring machines arrived at the York Region launch site. The twin tunnels will run 6.3 km from Finch to High Tech (Metrolinx, via BlogTO).","Yonge Street is redirected for construction until at least 2028 (BlogTO)."],
+ src:[U("BlogTO: launch shaft milestone","https://www.blogto.com/city/2026/07/yonge-north-subway-extension-launch-shaft/"),U("BlogTO: tunnel boring machines arrive","https://www.blogto.com/city/2026/10/yonge-north-subway-extension-machines/"),U("Government of Canada news release","https://www.canada.ca/en/housing-infrastructure-communities/news/2026/07/canada-and-ontario-celebrate-another-milestone-for-the-yonge-north-subway-extension.html"),U("Infrastructure Ontario procurement update (NetNewsLedger)","https://netnewsledger.com/2026/11/11/mining-ontario-procurement-pipeline-tops-22-billion-with-northern-repair-work-due-by-march")]},
+{lab:"Under construction",tg:2030,rep:2033,tn:"Official target about 2030. TTC emails reported in May 2026 point to 2033.",wiki:"Scarborough Subway Extension",
+ cost:"Metrolinx put the total at $10.2 billion in a 2025 update, almost double the $5.5 billion estimate from 2019. The stations, rail and systems contract is a $5.7 billion target price agreement.",
+ ben:"It extends Line 2 by 7.8 km from Kennedy to Sheppard and McCowan with three stations. Governments say it will bring 38,000 people within walking distance of rapid transit and support 3,000 jobs a year during construction. The federal government is investing over $2.25 billion.",
+ ms:["September 2025: station construction began at Scarborough Centre (Scarborough Transit Action).","March 2026: tunnel excavation passed the halfway point (Scarborough Transit Action).","July 31, 2026: ground was broken on Lawrence and McCowan Station, the second of three new stations (Government of Canada)."],
+ src:[U("Government of Canada news release, July 31, 2026","https://www.canada.ca/en/housing-infrastructure-communities/news/2026/07/canada-and-ontario-mark-another-milestone-for-the-scarborough-subway-extension.html"),U("Global News: cost increase","https://globalnews.ca/news/11255440/scarborough-subway-extension-cost-increase/amp"),U("Scarborough Transit Action: timeline","https://scarboroughtransitaction.ca/scarborough-subway-extension/")]},
+{lab:"Procurement and construction (City of Toronto map)",tg:2031,rep:null,tn:"Planned for around 2031.",wiki:"Eglinton Crosstown West Extension",
+ cost:"A 2019 estimate put it at $4.7 billion (CBC). I did not find a newer official figure.",ben:"",ms:[],
+ src:[U("CBC: the 2019 transit plan","https://www.cbc.ca/1.5091916")]},
+{lab:"Proposed (preliminary design)",tg:null,rep:null,tn:"No opening date announced.",wiki:null,cost:"",ben:"",ms:[],src:[]},
+{lab:"Proposed (preliminary design)",tg:null,rep:null,tn:"No opening date announced.",wiki:"Waterfront East LRT",cost:"",ben:"",ms:[],src:[]},
+{lab:"Proposed (early planning)",tg:null,rep:null,tn:"No opening date announced.",wiki:null,cost:"",ben:"The province said in 2019 that it remained committed to extending Line 4 to McCowan (CBC).",ms:[],src:[U("CBC: the 2019 transit plan","https://www.cbc.ca/1.5091916")]}];
+const cell=(a,b)=>b?`<dt>${a}</dt><dd>${b}</dd>`:"";
+async function projPhotos(title,box){
+ const none='<p class="meta">No project photographs or renderings were found on Wikipedia or Wikimedia Commons.</p>';
+ if(!title){box.innerHTML=none;return}
+ try{
+  const j=await cget("en.wikipedia.org",{action:"query",titles:title,redirects:"1",prop:"images",imlimit:"60"});
+  const ts=(((j.query||{}).pages||[])[0]||{images:[]}).images.map(i=>i.title).filter(x=>/\.(jpe?g|png)$/i.test(x)&&!GBAD.test(x)).slice(0,14);
+  if(!ts.length){box.innerHTML=none;return}
+  const k=await cget("commons.wikimedia.org",{action:"query",titles:ts.join("|"),prop:"imageinfo",iiprop:"url|extmetadata|mime",iiurlwidth:"560",iiextmetadatafilter:"Artist|LicenseShortName"});
+  const strip=h=>String(h||"").replace(/<[^>]*>/g,"").trim().slice(0,70);
+  const it=((k.query||{}).pages||[]).filter(q=>q.imageinfo&&q.imageinfo[0]&&/image\/(jpeg|png)/.test(q.imageinfo[0].mime)).slice(0,8);
+  if(!it.length){box.innerHTML=none;return}
+  box.innerHTML=`<div class="gg">`+it.map(q=>{const i=q.imageinfo[0],m=i.extmetadata||{},x=q.title.replace(/^File:|\.\w+$/g,"").replace(/_/g," ");
+   return `<figure class="phf"><a href="${i.descriptionurl}" target="_blank" rel="noopener"><img loading="lazy" src="${i.thumburl}" alt="${esc(x)}"></a><figcaption>${esc(x)} · ${esc(strip((m.Artist||{}).value)||"Wikimedia Commons contributor")} · ${esc(strip((m.LicenseShortName||{}).value)||"see file page")}</figcaption></figure>`}).join("")+`</div><p class="meta">Photos and renderings from the project’s Wikipedia article, via Wikimedia Commons. Click an image for its file page and licence.</p>`;
+ }catch(_){box.innerHTML='<p class="meta">Couldn’t load photos right now.</p>'}
+}
+window.openProject=function(sl){
+ const i=SL.indexOf(sl),el=$("#v-project");
+ if(i<0){el.innerHTML='<p class="crumb"><a href="#future">← Future Toronto</a></p><h2 class="pt">Project not found</h2>';return}
+ const u=UP[i],j=PJ[i],st=rows(u.s).map(r=>r[0]);
+ el.innerHTML=`<div class="pj"><p class="crumb"><a href="#future">← Future Toronto</a></p><h2 class="pt" style="border-left:8px solid ${u.c};padding-left:12px">${u.n}</h2>
+ <p class="dek">${u.t}</p>
+ <dl class="dl">${cell("Status",j.lab)}${cell("Opening",j.tn)}${cell("Stations",st.length?st.join(", "):"Not yet identified")}${cell("Cost",j.cost||"No official estimate found.")}</dl>
+ <p><button class="btn" type="button" id="pjmap">Show on the map</button> <a class="btn alt" href="#explore">Open the explorer</a></p>
+ ${j.ben?`<h3 class="dh2">Purpose and benefits</h3><p class="prose2">${j.ben}</p>`:""}
+ ${j.ms.length?`<h3 class="dh2">Milestones</h3><ul class="src">${j.ms.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<h3 class="dh2">Milestones</h3><p class="meta">No verified construction milestones were found for this project.</p>`}
+ <h3 class="dh2">Photographs and renderings</h3><div id="pjph"><p class="meta">Loading…</p></div>
+ <h3 class="dh2">Sources</h3><ul class="src">${j.src.length?j.src.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join(""):""}<li>City of Toronto, Existing and Future Rapid Transit Network map, last updated March 17, 2026.</li></ul>
+ <p class="hint">Costs are estimates and change. Opening dates are targets, not guarantees. Information as of November 12, 2026.</p></div>`;
+ $("#pjmap").onclick=()=>{show("explore",true);pickLine("up");location.hash="explore";setYear(2040)};
+ projPhotos(j.wiki,$("#pjph"));
+};
+// year timeline
+const YB=document.createElement("div");YB.className="card";YB.id="yb";
+YB.innerHTML=`<h2>Network by year</h2><p class="meta" style="margin:0 0 8px">Choose a year to see which projects reach their official target by then. Targets are not guarantees.</p><div class="chips" role="group" aria-label="Year">${[2026,2030,2035,2040].map(y=>`<button class="chip" type="button" data-y="${y}" aria-pressed="false">${y===2026?"Today":y}</button>`).join("")}</div><div id="ybi" aria-live="polite"></div>`;
+document.querySelector(".explore").insertAdjacentElement("beforebegin",YB);
+window.setYear=function(y){
+ document.querySelectorAll("#yb .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.y==y));
+ $("#up").classList.toggle("show",y>2026);
+ const cls=i=>PJ[i].tg&&PJ[i].tg<=y?"tl-on":PJ[i].rep&&PJ[i].rep<=y?"tl-rep":"tl-off";
+ document.querySelectorAll("#up .upl").forEach((p,i)=>{p.classList.remove("tl-on","tl-rep","tl-off");p.classList.add(cls(i))});
+ document.querySelectorAll("#up .us").forEach(g=>{const i=(PU[g.dataset.u]||[])[3];if(i===undefined)return;g.classList.remove("tl-on","tl-rep","tl-off");g.classList.add(cls(i))});
+ const grp=(c,h)=>{const a=UP.map((u,i)=>[u,i]).filter(([,i])=>c(i));return a.length?`<div><h3>${h}</h3><ul>${a.map(([u,i])=>`<li><a href="#project/${SL[i]}">${u.n}</a> <span class="meta">(${PJ[i].tn.split(". ")[0]})</span></li>`).join("")}</ul></div>`:""};
+ $("#ybi").innerHTML=y===2026?`<p>Operating today: Lines 1, 2, 4, 5 and 6, GO Transit and the streetcar network. Planned lines are hidden.</p>`:`<div class="ybg">`+
+  grp(i=>PJ[i].tg&&PJ[i].tg<=y,`Official target reached by ${y}`)+grp(i=>!(PJ[i].tg&&PJ[i].tg<=y)&&PJ[i].rep&&PJ[i].rep<=y,`Reported for ${y} or earlier, not official`)+grp(i=>!(PJ[i].tg&&PJ[i].tg<=y)&&!(PJ[i].rep&&PJ[i].rep<=y)&&PJ[i].lab.indexOf("Proposed")<0,`Under construction, later than ${y}`)+grp(i=>PJ[i].lab.indexOf("Proposed")===0,"Proposed, no date announced")+`</div><p class="meta">Bright dashed lines meet an official target by ${y}. Dotted lines are reported dates only. Faint lines are later or undated. None of these is confirmed to open that year.</p>`;
+};
+YB.addEventListener("click",e=>{const c=e.target.closest(".chip");if(c)setYear(+c.dataset.y)});
+setYear(2026);
+// project links and map clicks
+document.querySelectorAll("#fut section.card").forEach((c,i)=>{if(SL[i])c.insertAdjacentHTML("beforeend",`<a class="btn" style="margin-left:8px" href="#project/${SL[i]}">Project page →</a>`)});
+document.querySelectorAll("#up .upl").forEach((p,i)=>{p.style.cursor="pointer";p.style.pointerEvents="stroke";p.addEventListener("click",()=>{location.hash="project/"+SL[i]});const t=document.createElementNS("http://www.w3.org/2000/svg","title");t.textContent=UP[i].n+": open project page";p.appendChild(t)});
+// encyclopedia text
+const ENC=new Map();let encTok=0;const AL={"Vaughan MC":"Vaughan Metropolitan Centre"};
+async function wikiArticle(s){
+ const go=/ GO$/.test(s),raw=s.replace(/ GO$/,"").replace(/’/g,"'"),nm=AL[raw]||raw,key=nrm(nm),un=/^Union( GO)?$/.test(s);
+ let title=un?(go?"Union Station (Toronto)":"Union station (TTC)"):null;
+ if(!title){const j=await cget("en.wikipedia.org",{action:"query",list:"search",srsearch:go?nm+" GO station":nm+" station Toronto subway",srlimit:"6",srnamespace:"0"});
+  const re=new RegExp("^"+key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+" (go )?station\\b");
+  const hit=((j.query||{}).search||[]).find(r=>re.test(nrm(r.title)));if(!hit)return null;title=hit.title}
+ const x=await cget("en.wikipedia.org",{action:"query",titles:title,redirects:"1",prop:"extracts",explaintext:"1",exsectionformat:"wiki"});
+ const pg=((x.query||{}).pages||[])[0];return pg&&pg.extract?{title:pg.title,text:pg.extract}:null;
+}
+function encHTML(d){
+ const parts=d.text.split(/\n={2,}\s*([^=\n]+?)\s*={2,}\n/),secs=[];
+ for(let i=1;i<parts.length;i+=2)secs.push([parts[i],(parts[i+1]||"").trim()]);
+ const KEEP=/^(history|background|description|design|architecture|station design|station layout|layout|platforms?|public art|art|services|connections?|surface connections|bus connections|nearby|renovations?|expansion|accessibility|entrances?|location|opening|station)/i;
+ const cut=(t,n)=>{if(t.length<=n)return t;const k=t.lastIndexOf(". ",n);return t.slice(0,k>n/2?k+1:n)+" …"};
+ const para=t=>t.split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${esc(p.replace(/\n/g," "))}</p>`).join("");
+ const picks=secs.filter(([h,b])=>KEEP.test(h)&&b.length>80).slice(0,6);
+ return `<h3 class="dh">Encyclopedia entry</h3>${para(cut(parts[0].trim(),1100))}`+picks.map(([h,b],i)=>`<details${i<1?" open":""}><summary><b>${esc(h)}</b></summary>${para(cut(b,1600))}</details>`).join("")+`<p class="meta">Text from <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(d.title.replace(/ /g,"_"))}" target="_blank" rel="noopener">Wikipedia: ${esc(d.title)}</a>, licensed CC BY-SA 4.0. Not independently checked by this site.</p>`;
+}
+async function encyc(s){
+ if(PU[s])return;const tok=++encTok,el=$("#stn");
+ const old=el.querySelector(".enc");if(old)old.remove();
+ const box=document.createElement("div");box.className="enc deep";box.innerHTML='<h3 class="dh">Encyclopedia entry</h3><p class="meta">Loading from Wikipedia…</p>';
+ const a=el.querySelector(".deep")||el.querySelector("#stphoto");if(a)a.insertAdjacentElement("afterend",box);else el.appendChild(box);
+ let d=ENC.get(s);
+ if(d===undefined){try{d=await wikiArticle(s);ENC.set(s,d)}catch(_){if(tok===encTok)box.innerHTML='<h3 class="dh">Encyclopedia entry</h3><p class="meta">Couldn’t reach Wikipedia right now.</p>';return}}
+ if(tok!==encTok||el.querySelector(".enc")!==box)return;
+ box.innerHTML=d?encHTML(d):'<h3 class="dh">Encyclopedia entry</h3><p class="meta">No matching Wikipedia article was found for this station.</p>';
+}
+const _s9=spot;spot=function(s){_s9(s);encyc(s)};
+if(/^#project\//.test(location.hash))dispatchEvent(new HashChangeEvent("hashchange"));
+})();
+
 </script>
 </body>
 </html>
