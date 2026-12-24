@@ -1873,7 +1873,7 @@ async function boot(){if(map||boot.b)return;boot.b=1;const msg=$q("#cmsg");
   cv.addEventListener("pointermove",e=>{if(e.buttons&4)map.jumpTo({bearing:map.getBearing()+e.movementX*.5,pitch:Math.max(0,Math.min(78,map.getPitch()-e.movementY*.4))})});
   const DIR={KeyW:[0,-1],KeyA:[-1,0],KeyS:[0,1],KeyD:[1,0],KeyQ:[0,0,-1],KeyE:[0,0,1]},held=new Set();let last=0;
   const step3=t=>{if(!held.size)return;const d=.6*Math.min(50,t-last);last=t;let x=0,y=0,r=0;held.forEach(k=>{x+=DIR[k][0];y+=DIR[k][1];r+=DIR[k][2]||0});if(x||y)map.panBy([x*d,y*d],{duration:0});if(r)map.jumpTo({bearing:map.getBearing()+r*d*.12});requestAnimationFrame(step3)};
-  addEventListener("keydown",e=>{if(!DIR[e.code]||e.repeat||e.ctrlKey||e.metaKey||e.altKey||$q("#v-home").hidden||e.target.closest?.("input:not([type=checkbox]),select,textarea"))return;stopTour();if(!held.size){last=performance.now();requestAnimationFrame(step3)}held.add(e.code)});
+  addEventListener("keydown",e=>{if(!DIR[e.code]||e.repeat||e.ctrlKey||e.metaKey||e.altKey||$q("#v-home").hidden||e.target.closest?.("input:not([type=checkbox]),select,textarea"))return;stopTour();if(!held.size){last=performance.now()-32;requestAnimationFrame(step3)}held.add(e.code)});
   addEventListener("keyup",e=>held.delete(e.code));addEventListener("blur",()=>held.clear())}
  catch(e){msg.hidden=false;msg.innerHTML=`<b>The 3D map could not load.</b> ${e.message==="webgl"?"This browser has 3D graphics (WebGL 2) turned off.":"Check your connection and reload the page."} Search, places and neighbourhood figures still work.`}}
 if(!$q("#v-home").hidden)boot();else new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();boot()}}).observe(box);
