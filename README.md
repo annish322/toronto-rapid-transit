@@ -9,9 +9,15 @@ Run these in order:
 2. `python tools/developments.py` rebuilds the development database (`data/dev.json`, `data/dev-detail.json`). Projects and their status come from the City's Development Pipeline.
 3. `python tools/context.py` rebuilds the extra census figures and the Major Transit Station Areas.
 4. `node tools/landmarks.mjs` refreshes landmarks and station photos (`tools/landmarks.json`, `tools/photos.json`) from Wikipedia and Wikimedia Commons. It is slow on purpose and can be stopped and restarted. Project photos in `tools/project-photos.json` are picked by hand.
-5. `node tools/build.mjs` generates every page in `stations/`, `neighbourhoods/`, `development/`, `infrastructure/`, `compare/`, `research/`, `stories/`, `updates/` and `partners/`, the sitemap, the search list, the map data, and the menus and homes figures in `index.html`.
+   `node tools/bikes.mjs` recounts bike parking near stations from City open data. Architect credits in `tools/architects.json` are kept by hand, each with its source.
+5. Research data. Run these when the source changes; the build reads what they write.
+   - `node tools/timetable.mjs <ttc.zip> <weekday> <go.zip> <weekday>` packs the TTC and GO timetables into `data/net.json`. `node tools/reach.test.mjs` then checks travel times against the commute table.
+   - `node tools/access.mjs` works out how many residents are within 30 and 45 minutes of each neighbourhood, today and with each line being built (`tools/access.json`). Assumed speeds for new lines are `ASSUME` in `assets/reach.js`.
+   - `node tools/profiles.mjs` reads the City's neighbourhood profiles for 2001 to 2021 (`tools/profiles.json`).
+   - `node tools/permits.mjs` matches approved projects with active building permits (`tools/permits.json`). Run it after step 2.
+6. `node tools/build.mjs` generates every page in `stations/`, `neighbourhoods/`, `development/`, `infrastructure/`, `compare/`, `research/`, `guides/`, `stories/`, `updates/` and `partners/`, the sitemap, the search list, the map data, and the menus and homes figures in `index.html`.
 
-GitHub runs step 5 itself each time `main` changes (`.github/workflows/static.yml`), so the published site is always built from the generators. The generated pages stored in this repository can be older than the ones on the site.
+GitHub runs step 6 itself each time `main` changes (`.github/workflows/static.yml`), so the published site is always built from the generators. The generated pages stored in this repository can be older than the ones on the site.
 
 Edit the generators, not the generated pages. When a file in `assets/` or `data/` changes, raise `VER` in `tools/build.mjs` so browsers fetch the new copy.
 
@@ -19,9 +25,17 @@ Edit the generators, not the generated pages. When a file in `assets/` or `data/
 
 Transit project status, dates and sources are written by hand in `tools/infra.mjs`. Change a status only with a source, and update `CHECKED` when you re-read them.
 
+## Neighbourhood research
+
+`tools/research.mjs` makes the research front page, travel-time map, then and now, timeline, field guides, and the scorecard, charts and gallery on every neighbourhood page.
+
+- **Add a field guide or a timeline date:** copy an entry in `tools/guides.mjs`. Each needs a source. The page, card and then-and-now preset follow from it.
+- **Add a photo:** add a row to `tools/hood-photos.json` under the neighbourhood's name, or `guide:<slug>`: `[thumbnail path, photographer, licence, Commons file name, caption, category 0 to 4]`. Use only openly licensed files. The first photo is the large one at the top.
+- **Aerial photos** come live from the City of Toronto's map service (`assets/aerial.js`). They cover the City of Toronto only.
+
 ## The monthly update
 
-1. Keep a copy of `data/dev.json`, then run steps 1, 2 and 5 above.
+1. Keep a copy of `data/dev.json`, then run steps 1, 2 and 6 above.
 2. `node tools/changes.mjs <the old dev.json>` lists projects that are new, moved to a new status, or changed size.
 3. Add an issue at the top of `ISSUES` in `tools/updates.mjs`. Every item needs a date and a source you have read. Leave out anything you could not confirm.
 4. Add the same milestones to `tools/infra.mjs`, raise `VER`, and build again. The page, the project links and the feed at `updates/feed.xml` are made from that list.
