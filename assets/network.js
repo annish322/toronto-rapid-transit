@@ -1,6 +1,6 @@
 // The network map at #explore: seven layers that switch on and off on their own, a legend, and one panel for whatever is selected.
-import {makeMap,load,box,calm,css,dark,esc,fmt,FC,FT,LINES} from "./map.js?v=20261225g";
-import * as P from "./panel.js?v=20261225g";
+import {makeMap,load,box,calm,css,dark,esc,fmt,FC,FT,LINES} from "./map.js?v=20261225j";
+import * as P from "./panel.js?v=20261225j";
 const GOC={"Lakeshore West":"#98002e","Lakeshore East":"#ee3124","Kitchener":"#00853e","Barrie":"#1e5ba8","Milton":"#e06a00","Richmond Hill":"#0099c7","Stouffville":"#8a5a2b"},GO=()=>dark.matches?"#63b98c":"#2f7a55",BUS=()=>dark.matches?"#7d9fcf":"#3f6ea6",DEV="#7a5cff";
 // [key, name, what the swatch looks like, on at the start]
 const LAY=[["sub","TTC subway","Lines 1, 2 and 4",1],["lrt","TTC light rail","Lines 5 and 6",1],["sc","TTC streetcar","10 routes",1],["bus","TTC bus","174 routes",0],["go","GO Transit","7 lines and UP Express",1],["fut","Future transit","Being built or proposed",0],["dev","Major developments","300 homes or more",0]];
@@ -21,7 +21,7 @@ export async function mount(host,api){
  src("st",stn("st",s=>s.l.length));src("gos",stn("gos",s=>!s.l.length));
  const pr=infra.projects.filter(p=>!p.wide&&p.s!=="open"),lim=p=>p.kind!=="station";
  src("fut",pr.flatMap(p=>p.lines.map(l=>FT("LineString",l,{c:p.c,s:p.s,slug:p.slug,n:p.n}))));src("futs",pr.filter(lim).flatMap(p=>p.stops.filter(s=>!D.st[s[0]]||p.kind==="go").map(s=>FT("Point",[s[1],s[2]],{n:s[0],c:p.c,s:p.s,slug:p.slug,p:p.n}))));
- const W0=[-79.4,43.7];src("dev",V.rows.filter(r=>r[3]<2&&r[4]>=300).map(r=>FT("Point",api.lonlat(r[1],r[2]),{a:r[0],u:r[4],h:r[5],s:r[3],id:r[11],hd:r[9],i:-r[4]})));src("sel",[]);src("trip",[]);src("lms",D.lm.map((l,i)=>FT("Point",[l[1],l[2]],{n:l[0],i})));
+ const W0=[-79.4,43.7];src("dev",V.rows.filter(r=>r[3]<2&&r[4]>=300).map(r=>FT("Point",api.lonlat(r[1],r[2]),{a:r[0],u:r[4],h:r[5],s:r[3],id:r[11],hd:r[9],i:-r[4]})));src("sel",[]);src("trip",[]);
  const line=(id,s,f,c,wd,x={},l={})=>map.addLayer({id,type:"line",source:s,...(f?{filter:f}:{}),layout:{"line-join":"round",...(x["line-dasharray"]?{}:{"line-cap":"round"}),...l},paint:{"line-color":c,"line-width":wd,...x}});
  const dot=(id,s,f,x={},z=8)=>map.addLayer({id,type:"circle",source:s,minzoom:z,...(f?{filter:f}:{}),paint:{"circle-color":pan,"circle-stroke-color":["get","c"],"circle-stroke-width":w(1.2,3,5),"circle-radius":["interpolate",["linear"],["zoom"],9,["case",["==",["get","x"],1],3,1.8],13,["case",["==",["get","x"],1],7.5,5.5],16,["case",["==",["get","x"],1],12,9]],...x}});
  const lab=(id,s,f,z,x={},p={})=>map.addLayer({id,type:"symbol",source:s,minzoom:z,...(f?{filter:f}:{}),layout:{"text-field":["get","t"],"text-font":["Noto Sans Bold"],"text-size":["interpolate",["linear"],["zoom"],10,11,15,14.5],"text-variable-anchor":["top","right","left","bottom"],"text-radial-offset":.9,"text-justify":"auto","text-padding":3,"text-max-width":8,...x},paint:{"text-color":txt,"text-halo-color":pan,"text-halo-width":2,...p}});
@@ -32,8 +32,7 @@ export async function mount(host,api){
  line("ttc-lrt","rail",isL,["get","c"],w(2.4,6,14));line("ttc-sub","rail",["!",isL],["get","c"],w(2.4,6,14));
  line("trip","trip",null,txt,w(5,11,20),{"line-opacity":.9});line("trip2","trip",null,["get","c"],w(2.4,6,12));
  map.addLayer({id:"dev",type:"circle",source:"dev",layout:{"circle-sort-key":["get","i"]},paint:{"circle-color":["case",["==",["get","s"],1],DEV,pan],"circle-opacity":.8,"circle-stroke-color":["case",["==",["get","s"],1],"#fff",DEV],"circle-stroke-width":["case",["==",["get","s"],1],1,2.2],"circle-radius":["interpolate",["linear"],["zoom"],9.5,["/",["sqrt",["get","u"]],9],15,["/",["sqrt",["get","u"]],2]]}});
- map.addLayer({id:"lms",type:"circle",source:"lms",minzoom:13.6,paint:{"circle-color":"#a86f00","circle-stroke-color":"#fff","circle-stroke-width":1.5,"circle-radius":5}});
- dot("futs","futs",null,{"circle-stroke-width":w(1,2.4,4)},9.6);
+dot("futs","futs",null,{"circle-stroke-width":w(1,2.4,4)},9.6);
  {const c=document.createElement("canvas");c.width=c.height=36;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(2,2,32,32);g.fillStyle=GO();g.fillRect(6,6,24,24);map.addImage("gosq",g.getImageData(0,0,36,36),{pixelRatio:2})}
  map.addLayer({id:"gos",type:"symbol",source:"gos",layout:{"icon-image":"gosq","icon-allow-overlap":true,"icon-size":["interpolate",["linear"],["zoom"],9,.42,13,.85,16,1.3]}});
  dot("st-lrt","st",stL);dot("st-sub","st",["!",stL]);
@@ -41,14 +40,13 @@ export async function mount(host,api){
  const rt={"symbol-placement":"line","text-field":["get","k"],"text-size":11.5,"symbol-spacing":260,"text-rotation-alignment":"viewport"};
  map.addLayer({id:"bus-t",type:"symbol",source:"bus",minzoom:12.6,layout:{...rt,"text-font":["Noto Sans Bold"]},paint:{"text-color":BUS(),"text-halo-color":pan,"text-halo-width":2.2}});
  map.addLayer({id:"sc-t",type:"symbol",source:"sc",minzoom:11.4,layout:{...rt,"text-font":["Noto Sans Bold"]},paint:{"text-color":"#fff","text-halo-color":"#e2231a","text-halo-width":3}});
- lab("lms-t","lms",null,14.2,{"text-field":["get","n"],"text-size":12,"symbol-sort-key":["get","i"]},{"text-color":dark.matches?"#ffcf80":"#7a5000"});
- lab("futs-t","futs",null,11.6,{"text-field":["get","n"],"text-size":12});lab("gos-t","gos",null,10.6,{"text-size":["interpolate",["linear"],["zoom"],10,10.5,15,13]},{"text-color":dark.matches?"#9fd9ba":"#1f5c3d"});
+lab("futs-t","futs",null,11.6,{"text-field":["get","n"],"text-size":12});lab("gos-t","gos",null,10.6,{"text-size":["interpolate",["linear"],["zoom"],10,10.5,15,13]},{"text-color":dark.matches?"#9fd9ba":"#1f5c3d"});
  lab("st-lrt-t","st",stL,11.6);lab("st-sub-t","st",["!",stL],10,{"symbol-sort-key":["-",1,["get","x"]]});
  // ---- layers and focus ----
  const on=Object.fromEntries(LAY.map(l=>[l[0],!!l[3]]));let only="",route=null;
  const PROP={line:["line-opacity"],circle:["circle-opacity","circle-stroke-opacity"],symbol:["text-opacity","icon-opacity"]},base={bus:.7,"trip":.9,dev:.8};
  const key=()=>{const r=[];if(on.sub||on.lrt)r.push(["<i class='kd2'></i>","Station"],["<i class='kd2 x'></i>","Station where lines meet"]);if(only==="go")Object.entries(GOC).forEach(([n,c])=>r.push([`<i class="kl" style="--c:${c}"></i>`,n]));if(on.go)r.push(["<i class='kg'></i>","GO station"]);
-  if(on.fut)r.push(["<i class='kl b'></i>","Under construction"],["<i class='kl p'></i>","In design, proposed or on hold"]);if(on.dev)r.push(["<i class='kv1'></i>","Homes approved or in progress"],["<i class='kv0'></i>","Homes under review"]);r.push(["<i class='kl2'></i>","Landmark, when you zoom in"]);
+  if(on.fut)r.push(["<i class='kl b'></i>","Under construction"],["<i class='kl p'></i>","In design, proposed or on hold"]);if(on.dev)r.push(["<i class='kv1'></i>","Homes approved or in progress"],["<i class='kv0'></i>","Homes under review"]);
   $("#nkey").innerHTML=`<ul>${r.map(([a,b])=>`<li>${a}${b}</li>`).join("")}</ul>`};
  const paint=()=>{for(const[k]of LAY){const dim=only&&only!==k;for(const id of IDS[k]){map.setLayoutProperty(id,"visibility",on[k]?"visible":"none");if(!map.getLayer(id))continue;const t=map.getLayer(id).type;for(const p of PROP[t])map.setPaintProperty(id,p,(base[id]||1)*(dim?t==="symbol"&&id.endsWith("-t")?0:.16:1))}
    const li=$(`.nx-k li[data-k="${k}"]`);li.querySelector("input").checked=on[k];li.querySelector("button").setAttribute("aria-pressed",only===k);li.classList.toggle("dim",!!dim)}
@@ -67,10 +65,10 @@ export async function mount(host,api){
  const goTo={st:n=>{const s=D.st[n];if(!s)return;const k=s.l.length?(/[56]/.test(s.l[0])?"lrt":"sub"):"go";if(!on[k]||only&&only!==k){on[k]=true;only="";paint()}mark(s.ll,s.out?11.5:13.6)},lm:i=>show(P.landmark(D,i),[D.lm[i][1],D.lm[i][2]],15),
   pj:s=>{const p=infra.projects.find(x=>x.slug===s),pts=p?[...p.stops.map(q=>[q[1],q[2]]),...p.lines.flat()]:[];if(!on.fut&&p&&p.s!=="open"){on.fut=true;only="";paint()}show(P.project(D,s));if(pts.length)map.fitBounds(box(pts),{padding:pad(),maxZoom:14,duration:calm?0:900})},rt:([k,n,c])=>pickRoute(k,n,c),
   ll:(ll,h)=>show(h,ll,15)};
- const HIT=["st-sub","st-lrt","gos","futs","dev","lms"],LN=["ttc-sub","ttc-lrt","fut-build","fut-plan","sc","go","bus"],vis=a=>a.filter(l=>map.getLayoutProperty(l,"visibility")!=="none"&&(!only||!LAY.some(([k])=>k!==only&&IDS[k].includes(l)))),at=(e,r,a)=>map.queryRenderedFeatures([[e.point.x-r,e.point.y-r],[e.point.x+r,e.point.y+r]],{layers:vis(a)});
+ const HIT=["st-sub","st-lrt","gos","futs","dev"],LN=["ttc-sub","ttc-lrt","fut-build","fut-plan","sc","go","bus"],vis=a=>a.filter(l=>map.getLayoutProperty(l,"visibility")!=="none"&&(!only||!LAY.some(([k])=>k!==only&&IDS[k].includes(l)))),at=(e,r,a)=>map.queryRenderedFeatures([[e.point.x-r,e.point.y-r],[e.point.x+r,e.point.y+r]],{layers:vis(a)});
  const hit=e=>{const a=at(e,9,HIT);if(a.length)return a.sort((x,y)=>HIT.indexOf(x.layer.id)-HIT.indexOf(y.layer.id))[0];return at(e,5,LN).sort((x,y)=>LN.indexOf(x.layer.id)-LN.indexOf(y.layer.id))[0]};
  map.on("click",e=>{const f=hit(e);if(!f){api.close();return}const p=f.properties,id=f.layer.id;
-  if(id==="gos"||id.startsWith("st-"))api.station(p.n);else if(id==="lms")goTo.lm(p.i);else if(id==="futs"||id.startsWith("fut-"))goTo.pj(p.slug);
+  if(id==="gos"||id.startsWith("st-"))api.station(p.n);else if(id==="futs"||id.startsWith("fut-"))goTo.pj(p.slug);
   else if(id==="dev")show(`<p class="kd">Development project</p><h2>${esc(p.a)}</h2><dl class="kvs"><div><dt>City status</dt><dd>${P.STG[p.s]}</dd></div><div><dt>Homes proposed</dt><dd>${fmt(p.u)}</dd></div><div><dt>Storeys</dt><dd>${p.h||"Not stated"}</dd></div><div><dt>Neighbourhood</dt><dd>${esc(p.hd)}</dd></div></dl><p class="meta">City of Toronto Development Pipeline. Proposals can change or never be built.</p><p class="xa"><a class="b2 pri" href="development/#p=${encodeURIComponent(p.id)}">Dates and details</a></p>`,f.geometry.coordinates,14);
   else if(id==="sc"||id==="bus")pickRoute(p.k,p.n,id==="sc");else if(id==="go"){if(only!=="go")focus("go");api.panel(`<p class="kd">GO Transit</p><h2>${esc(p.n)} line</h2><p>Stations on this line, from the one closest to downtown:</p><ul class="xi">${Object.entries(D.st).filter(([,s])=>!s.l.length&&s.gl.includes(p.n)).sort((a,b)=>api.km(a[1].ll)-api.km(b[1].ll)).map(([n])=>`<li><button type="button" class="tx" data-stn="${esc(n)}">${esc(n.replace(/ GO$/,""))}</button></li>`).join("")}</ul><p class="meta">The map covers stations within its frame.</p>`)}
   else api.line(p.k)});
