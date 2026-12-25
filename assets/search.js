@@ -1,5 +1,5 @@
 // The search box in the header of every page: stations, neighbourhoods, landmarks, projects, developments and street addresses.
-import {load,esc,fmt,LINES} from "./map.js?v=20261225k";
+import {load,esc,fmt,LINES} from "./map.js?v=20261225m";
 const inp=document.querySelector("#hq"),ul=document.querySelector("#hq-l"),UP=new URL("../",import.meta.url),to=u=>new URL(u,UP).href,enc=encodeURIComponent;
 const nz=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f’'.]/g,"").replace(/[-–\s]+/g," ").trim();
 const OLD={"dundas":"TMU","eglinton west":"Cedarvale","downsview":"Sheppard West","vaughan metropolitan centre":"Vaughan MC","yonge and bloor":"Bloor-Yonge","yonge bloor":"Bloor-Yonge"},GR=["Stations","Neighbourhoods","Landmarks","Transit projects","Developments","Guides and research tools"];

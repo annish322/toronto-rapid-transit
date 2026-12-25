@@ -1,0 +1,46 @@
+/* Motion shared by index.html and every generated page. Loaded last.
+   Everything here is off when the visitor asks for reduced motion, and only cheap properties move (opacity, translate, scale, clip-path). */
+@media screen and (prefers-reduced-motion:no-preference){
+:root{--ease:cubic-bezier(.16,1,.3,1)}
+
+/* pages cross-fade into each other. The rule that turns this on is inline in each page's head, because from here it can arrive too late */
+::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+
+/* things that open: search results, map help, the picked place, sections of the page */
+@keyframes m-drop{from{opacity:0;translate:0 -6px}}
+@keyframes m-fade{from{opacity:0}}
+.srl:not([hidden]){animation:m-drop .16s ease-out}
+#cguide:not([hidden]),#ccard:not(:empty){animation:m-drop .3s var(--ease)}
+.view:not([hidden],.home,.m-map){animation:m-fade .25s ease-out}
+.xf{interpolate-size:allow-keywords}
+.xf::details-content{height:0;overflow:clip;transition:height .28s var(--ease),content-visibility .28s allow-discrete}
+.xf[open]::details-content{height:auto}
+
+/* buttons and fields */
+:is(.btn,.b2){transition:background-color .18s,color .18s,border-color .18s,box-shadow .18s,scale .18s var(--ease)}
+:is(.btn,.b2):active{scale:.97}
+:is(.fbar,#dst,#ctime,#cplaces,.tabs) button{transition:background-color .18s,color .18s,border-color .18s}
+:is(.hs,.cs,.dform,.cpick,.rf,.af) :is(input:not([type=checkbox]),select){transition:border-color .18s}
+.maplibregl-ctrl-group button>*{transition:scale .18s var(--ease)}
+.maplibregl-ctrl-group button:active>*{scale:.86}
+
+/* the logo's line redraws, and menus grow a line from the left, like track being laid */
+@media(hover:hover) and (pointer:fine){
+@keyframes m-track{from{stroke-dashoffset:38}to{stroke-dashoffset:0}}
+.brand:hover svg path{stroke-dasharray:38;animation:m-track .7s var(--ease)}
+:is(.top nav,.site-h #nav,nav.sub,.tabs)>:is(a,button){position:relative}
+:is(.top nav,.site-h #nav,nav.sub,.tabs)>:is(a,button)::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:var(--border);scale:0 1;transform-origin:left;transition:scale .3s var(--ease);pointer-events:none}
+nav.sub>a::after{bottom:0!important;height:2px!important;background:var(--red)!important}
+:is(.top nav,.site-h #nav,nav.sub,.tabs)>:is(a,button):hover::after{scale:1 1}
+:is(.top nav,.site-h #nav,.tabs)>:is([aria-current],[aria-selected=true])::after{display:none}
+.qs a::after{transition:translate .3s var(--ease)}.qs a:hover::after{translate:-6px 0}
+.stops li::after{transition:scale .25s var(--ease)}.stops li:hover::after{scale:1.22}
+.maplibregl-ctrl-group button:hover>*{scale:1.12}
+}
+
+/* a thin line shows how far down a long page you are */
+@supports(animation-timeline:scroll()){
+@keyframes m-far{from{scale:0 1}}
+body:has(>main.pg)::before{content:"";position:fixed;z-index:70;inset:0 0 auto;height:3px;background:var(--red);transform-origin:left;pointer-events:none;animation:m-far linear both;animation-timeline:scroll(root)}
+}
+}

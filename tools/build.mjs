@@ -6,7 +6,7 @@ const R=path.join(path.dirname(fileURLToPath(import.meta.url)),".."),rd=f=>fs.re
 const cards=a=>`<dl class="cds">${a.filter(x=>x&&x[1]!==null&&x[1]!==undefined&&x[1]!=="").map(([t,v,s])=>`<div><dt>${t}</dt><dd>${v}${s?`<small>${s}</small>`:""}</dd></div>`).join("")}</dl>`,tab=(id,t,h)=>`<section id="${id}" data-tab="${t}">${h}</section>`;
 const pmap=(o,note)=>`<div class="mapbox"><div id="pmap"></div></div><script type="application/json" id="pdata">${JSON.stringify(o).replace(/</g,"\\u003c")}</script><p class="nt" id="ptip" role="status">${note}</p>`;
 const TTCP=JSON.parse(fs.readFileSync(new URL("ttc-pages.json",import.meta.url),"utf8")),RIDE="https://cdn.ttc.ca/-/media/Project/TTC/DevProto/Documents/Home/Transparency-and-accountability/Subway-Ridership-20232024.pdf?rev=4424b4bf53e443bd85031beab56649b7";
-const SITE="https://annish322.github.io/toronto-rapid-transit/",ASOF="December 24, 2026",VER="20261225k";
+const SITE="https://annish322.github.io/toronto-rapid-transit/",ASOF="December 24, 2026",VER="20261225m";
 const raw=zlib.gunzipSync(fs.readFileSync(path.join(R,"data/streets.bin"))),N=W.parse(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length));
 const D=JSON.parse(rd("data/places.json")),F=JSON.parse(rd("tools/site-facts.json")),src=rd("index.html"),con=n=>src.match(new RegExp(n+"=`([^`]*)`"))[1];
 const {slug,metres:dist,SPEED,ends}=W,esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"),fmt=n=>Math.round(n).toLocaleString("en-CA"),pl=(n,a,b=a+"s")=>`${fmt(n)} ${n===1?a:b}`;
@@ -49,18 +49,20 @@ return `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(o.title)}</title>
+<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <meta name="description" content="${esc(o.desc)}">
 <link rel="canonical" href="${SITE}${o.url}">
 <meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.desc)}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE}${o.url}"><meta property="og:image" content="${SITE}assets/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Jost:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${up}assets/site.css?v=${VER}">${o.head||""}
+<link rel="stylesheet" href="${up}assets/motion.css?v=${VER}">
 ${o.ld?`<script type="application/ld+json">${JSON.stringify(o.ld).replace(/</g,"\\u003c")}</script>`:""}
 </head>
 <body>
 <header class="top"><a class="brand" href="${up}">${LOGO}<span>Toronto Rapid<br>Transit Explorer</span></a>${navH(up,o.nav,o.url)}<div class="hs"><input id="hq" type="text" role="combobox" aria-label="Search stations, places, addresses and projects" aria-expanded="false" aria-controls="hq-l" autocomplete="off" spellcheck="false" placeholder="Search the city"><ul class="srl" id="hq-l" role="listbox" hidden></ul></div></header>${subH(up,o.nav,o.url)}
 ${o.body}
-<script type="module" src="${up}assets/search.js?v=${VER}"></script>${o.js?`<script type="module" src="${up}assets/${o.js}.js?v=${VER}"></script>`:""}
+<script type="module" src="${up}assets/search.js?v=${VER}"></script><script type="module" src="${up}assets/motion.js?v=${VER}"></script>${o.js?`<script type="module" src="${up}assets/${o.js}.js?v=${VER}"></script>`:""}
 ${o.bare?"":`<section class="ft" aria-label="Sources"><div><p>${o.src||""} Contains information licensed under the Open Government Licence – Toronto. Supermarkets, pharmacies, shopping centres, hospitals and some station entrances: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Data retrieved ${ASOF}.</p></div></section>${FOOT.replace(/href="(?!https?:)/g,'href="'+up)}`}
 </body>
 </html>
@@ -198,5 +200,5 @@ fs.writeFileSync(path.join(R,"sitemap.xml"),`<?xml version="1.0" encoding="UTF-8
 // ---- keep the business page in index.html on the same homes figures (800 m straight-line circle, as that page states) ----
 const SA2=con("SA").split(";").map(r=>{const a=r.split("|");if(a[3]===""||a[3]===undefined)return r;const p=W.grid(+a[2],+a[1]),x=D.PL.d.filter(q=>dist(p,[q[1],q[2]])<=800);a[8]=x.length;a[9]=x.reduce((s,q)=>s+q[6],0);return a.join("|")}).join(";");
 for(const f of ["dev","infra","compare","place","panel","network","search","access","then","timeline"]){const q=path.join(R,"assets",f+".js");fs.writeFileSync(q,fs.readFileSync(q,"utf8").replace(/(map|panel|then|aerial|reach|walk)\.js\?v=\w+/g,"$1.js?v="+VER))}
-fs.writeFileSync(path.join(R,"index.html"),src.replace(/search\.js\?v=\w+/,"search.js?v="+VER).replace(/explore\.json\?v=\w+/,"explore.json?v="+VER).replace(/const AVER="\w+"/,`const AVER="${VER}"`).replace(/<nav id="nav"[\s\S]*?<\/nav>/,()=>navH("","","")).replace(/<!--sub-->[\s\S]*?<!--\/sub-->/,()=>`<!--sub-->${NAV.map(x=>subH("",x[0],"").replace("<nav ",`<nav hidden data-sec="${x[0]}" `)).join("")}<!--/sub-->`).replace(/const SA=`[^`]*`/,()=>"const SA=`"+SA2+"`").replace(/const DEVP=`[^`]*`/,()=>"const DEVP=`"+[...D.PL.d].sort((a,b)=>b[6]-a[6]).map(q=>{const l=W.lonlat(q[1],q[2]);return Math.round((l[0]+79.4)*1e4)+","+Math.round((l[1]-43.7)*1e4)+","+q[6]}).join(";")+"`"));
+fs.writeFileSync(path.join(R,"index.html"),src.replace(/(search\.js|motion\.js|motion\.css)\?v=\w+/g,"$1?v="+VER).replace(/explore\.json\?v=\w+/,"explore.json?v="+VER).replace(/const AVER="\w+"/,`const AVER="${VER}"`).replace(/<nav id="nav"[\s\S]*?<\/nav>/,()=>navH("","","")).replace(/<!--sub-->[\s\S]*?<!--\/sub-->/,()=>`<!--sub-->${NAV.map(x=>subH("",x[0],"").replace("<nav ",`<nav hidden data-sec="${x[0]}" `)).join("")}<!--/sub-->`).replace(/const SA=`[^`]*`/,()=>"const SA=`"+SA2+"`").replace(/const DEVP=`[^`]*`/,()=>"const DEVP=`"+[...D.PL.d].sort((a,b)=>b[6]-a[6]).map(q=>{const l=W.lonlat(q[1],q[2]);return Math.round((l[0]+79.4)*1e4)+","+Math.round((l[1]-43.7)*1e4)+","+q[6]}).join(";")+"`"));
 console.log(pages.length,"pages");if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(HB.map(h=>({n:h.n,...h.sh,homes:h.homes,nodes:h.nodes.length}))));

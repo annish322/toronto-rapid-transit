@@ -1,7 +1,7 @@
 // The development database: filters, skyline, list, map and project details. Data: data/dev.json, data/dev-detail.json (made by tools/developments.py and tools/build.mjs).
-import {makeMap,css,FC,FT,esc,fmt,load,whenSeen,box,calm,dark} from "./map.js?v=20261225k";
+import {makeMap,css,FC,FT,esc,fmt,load,whenSeen,box,calm,dark} from "./map.js?v=20261225m";
 const $=s=>document.querySelector(s),X0=-79.66,Y0=43.56,ll=r=>[X0+r[1]/1e5,Y0+r[2]/1e5];
-const STAGE=["Under review","Approved or in progress","Built","Building permit issued"];import {still} from "./aerial.js?v=20261225k";
+const STAGE=["Under review","Approved or in progress","Built","Building permit issued"];import {still} from "./aerial.js?v=20261225m";
 const TYPE=["","Homes only","Homes with shops, offices or other space","No homes"];
 const R={a:0,s:3,homes:4,st:5,ty:6,nr:7,rec:8,hood:9,town:10,file:11,near:12};
 const slug=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");

@@ -21,6 +21,8 @@ GitHub runs step 6 itself each time `main` changes (`.github/workflows/static.ym
 
 Edit the generators, not the generated pages. When a file in `assets/` or `data/` changes, raise `VER` in `tools/build.mjs` so browsers fetch the new copy.
 
+`assets/motion.css` and `assets/motion.js` hold the motion shared by the home page and every generated page. All of it is off for visitors who ask for reduced motion.
+
 `assets/report.js` makes the printable area report at `#report/<place>`. `assets/sample-location-report.pdf` is a finished example and is not rebuilt by the build step.
 
 Transit project status, dates and sources are written by hand in `tools/infra.mjs`. Change a status only with a source, and update `CHECKED` when you re-read them.

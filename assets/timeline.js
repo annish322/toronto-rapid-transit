@@ -1,5 +1,5 @@
 // The network and the city's homes, year by year. Data: data/history.json from tools/research.mjs.
-import {makeMap,css,esc,fmt,FC,FT,load,LINES,calm,dark} from "./map.js?v=20261225k";
+import {makeMap,css,esc,fmt,FC,FT,load,LINES,calm,dark} from "./map.js?v=20261225m";
 const $=s=>document.querySelector(s),r=$("#yr"),Y1=2026;
 // census groups for when homes were built: [first year, last year, words]
 const ERAS=[[1900,1960,"by 1960"],[1961,1980,"from 1961 to 1980"],[1981,1990,"from 1981 to 1990"],[1991,2000,"from 1991 to 2000"],[2001,2005,"from 2001 to 2005"],[2006,2010,"from 2006 to 2010"],[2011,2015,"from 2011 to 2015"],[2016,2026,"from 2016 to May 2021"]];

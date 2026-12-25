@@ -1,5 +1,5 @@
 // What a selected place shows, shared by the 3D view, the network map and the search. Data: data/explore.json from tools/build.mjs.
-import {load,esc,fmt,LINES} from "./map.js?v=20261225k";
+import {load,esc,fmt,LINES} from "./map.js?v=20261225m";
 const UP=new URL("../",import.meta.url),to=u=>new URL(u,UP).href;
 export const data=()=>load("data/explore.json");
 export const slug=n=>n.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");

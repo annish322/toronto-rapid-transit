@@ -1,6 +1,6 @@
 // Two aligned City of Toronto aerial photos with a divider between them. Used by then-and-now, the field guides and the neighbourhood pages.
-import {css,esc,fmt,FC,FT,load,whenSeen,calm} from "./map.js?v=20261225k";
-import {YEARS,tiles} from "./aerial.js?v=20261225k";
+import {css,esc,fmt,FC,FT,load,whenSeen,calm} from "./map.js?v=20261225m";
+import {YEARS,tiles} from "./aerial.js?v=20261225m";
 const LIB="https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl",STG=["Under review","Approved or in progress"];
 let lib;const gl=()=>lib||(lib=(()=>{if(!document.querySelector(`link[href^="${LIB}"]`)){const l=document.createElement("link");l.rel="stylesheet";l.href=LIB+".css";document.head.append(l)}return import(LIB+".mjs")})());
 const style=y=>({version:8,glyphs:"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",sources:{a:{type:"raster",tiles:[tiles(y)],tileSize:256,minzoom:10,maxzoom:19,attribution:"City of Toronto"}},layers:[{id:"bg",type:"background",paint:{"background-color":"#8b8b87"}},{id:"a",type:"raster",source:"a"}]});
@@ -31,7 +31,7 @@ document.querySelectorAll(".tn[data-o]").forEach(e=>whenSeen(e,()=>slider(e,JSON
 
 // the full page: presets, any neighbourhood, and what is known about the place
 const pg=document.querySelector("#tnpage");
-if(pg){const P=JSON.parse(document.querySelector("#tnp").textContent),sel=document.querySelector("#tnh"),info=document.querySelector("#tni"),W=await import("./walk.js?v=20261225k"),D=await load("data/places.json");let S=null;
+if(pg){const P=JSON.parse(document.querySelector("#tnp").textContent),sel=document.querySelector("#tnh"),info=document.querySelector("#tni"),W=await import("./walk.js?v=20261225m"),D=await load("data/places.json");let S=null;
  const show=async(k,first)=>{const p=P.places.find(x=>x.k===k),h=p?null:D.HB.find(h=>W.slug(h[0])===k);if(!p&&!h)return;
   document.querySelectorAll("#tnb button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));sel.value=h?k:"";
   const c=h&&[0,1].map(i=>{const v=h[2].map(q=>q[i]);return(Math.min(...v)+Math.max(...v))/2}),o=p?{ll:p.ll,z:p.z,l:p.l,r:p.r,ring:null,n:p.n}:{ll:W.lonlat(...c),z:13.6,l:1954,r:2025,ring:h[2].concat([h[2][0]]).map(q=>W.lonlat(...q)),n:h[0]};

@@ -1,6 +1,6 @@
 // Travel-time map: how far you get from a station in 15, 30, 45 and 60 minutes, by published timetable. Page made by tools/research.mjs.
-import {makeMap,css,esc,fmt,FC,FT,load,V,dark} from "./map.js?v=20261225k";
-import {network,times,field,corners,people,ASSUME} from "./reach.js?v=20261225k";
+import {makeMap,css,esc,fmt,FC,FT,load,V,dark} from "./map.js?v=20261225m";
+import {network,times,field,corners,people,ASSUME} from "./reach.js?v=20261225m";
 const $=s=>document.querySelector(s),LIM=[15,30,45,60],UP=new URL("../",import.meta.url),say=t=>$("#as").textContent=t;
 const F={a:"Finch",b:"",w:0,m:"SCBG",f:0,l:30,v:"t"};
 let W,S,D,X,C,POP,PR,NETS=[],NETJ,M,FAR,tok=0,RES={};
@@ -8,7 +8,7 @@ const ll=n=>X.st[n].ll,label=n=>n.replace(/ GO$/,"")+(/ GO$/.test(n)?" GO":"")+(
 async function streets(){const r=await fetch(new URL("data/streets.bin"+V,UP));if(!r.ok)throw Error("streets");const b=new Uint8Array(await r.arrayBuffer());
  return b[0]===31&&b[1]===139?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer():b.buffer}
 async function init(){
- const [w,buf,d,x,net,inf]=await Promise.all([import("./walk.js?v=20261225k"),streets(),load("data/places.json"),load("data/explore.json"),load("data/net.json"),load("data/infra.json")]);
+ const [w,buf,d,x,net,inf]=await Promise.all([import("./walk.js?v=20261225m"),streets(),load("data/places.json"),load("data/explore.json"),load("data/net.json"),load("data/infra.json")]);
  W=w;S=W.parse(buf);D=d;X=x;NETJ=net;PR=inf.projects.filter(p=>ASSUME[p.slug]);C=corners(W,S,D.HB);const P=JSON.parse($("#apop").textContent);POP=D.HB.map(h=>P[h[0]]);
  const names=Object.keys(X.st).sort((a,b)=>a.localeCompare(b)),grp=(t,f)=>`<optgroup label="${t}">${names.filter(f).map(n=>`<option value="${esc(n)}">${esc(label(n))}</option>`).join("")}</optgroup>`,o=grp("Subway and LRT",n=>X.st[n].l.length)+grp("GO Transit",n=>!X.st[n].l.length);
  $("#aa").innerHTML=o;$("#ab").innerHTML=`<option value="">None</option>`+o;read();
