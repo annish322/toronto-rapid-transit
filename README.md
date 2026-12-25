@@ -15,4 +15,6 @@ GitHub runs step 5 itself each time `main` changes (`.github/workflows/static.ym
 
 Edit the generators, not the generated pages. When a file in `assets/` or `data/` changes, raise `VER` in `tools/build.mjs` so browsers fetch the new copy.
 
+`assets/report.js` makes the printable area report at `#report/<place>`. `assets/sample-location-report.pdf` is a finished example and is not rebuilt by the build step.
+
 Transit project status, dates and sources are written by hand in `tools/infra.mjs`. Change a status only with a source, and update `CHECKED` when you re-read them.
