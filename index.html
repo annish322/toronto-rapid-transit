@@ -166,7 +166,7 @@ p{margin:0 0 10px}
  .site-h #nav.open{display:flex}
  .site-h #nav a{min-height:48px;border-bottom:0;border-left:3px solid transparent;padding:0 12px;border-top:1px solid var(--navy3)}
  .site-h #nav a[aria-current=page]{border-left-color:var(--accent)}}
-.home{overflow:hidden}
+.home{overflow:clip}
 .h-in{max-width:1480px;margin:0 auto;padding:0 24px}
 .stats{list-style:none;padding:0}.stats b{display:block;color:#fff}
 .cta2{display:flex;flex-wrap:wrap;gap:12px}
@@ -359,6 +359,7 @@ select:hover,.sw input:hover{border-color:var(--text)}
 #net .dt0{fill:var(--panel);stroke:var(--text);stroke-width:3;transition:opacity .3s,r .15s}
 #net .off{opacity:0}#net .fade{opacity:.13}
 #net .trn{fill:var(--text);stroke:var(--panel);stroke-width:3}
+#net.grow .sg:not(.off){transition-delay:calc(var(--i)*40ms)}
 #hm{transition:transform .4s cubic-bezier(.3,.8,.3,1)}#hm circle{fill:var(--red);stroke:var(--panel);stroke-width:5}
 #net text{font-family:var(--disp);font-weight:600;fill:var(--text);paint-order:stroke;stroke:var(--h-land);stroke-linejoin:round;text-transform:uppercase;letter-spacing:.02em;pointer-events:none}
 @media(max-width:1000px){
@@ -439,10 +440,11 @@ select:hover,.sw input:hover{border-color:var(--text)}
 #cdist{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#cdist button{min-height:38px;padding:0 11px;border:1.5px solid var(--border);border-radius:3px;background:transparent;color:var(--text);font:600 .94rem var(--disp);cursor:pointer}#cdist button:hover{border-color:var(--text)}#cdist button[aria-pressed=true]{background:var(--text);color:var(--panel);border-color:var(--text)}
 #cex{margin:10px 0 0;line-height:1.4}
 @media(pointer:coarse){#cdist button{min-height:44px}}
+#cdown{position:sticky;bottom:16px;z-index:2;display:block;margin:-134px auto 90px;translate:60px 0;min-height:44px;padding:0 20px;border:0;border-radius:3px;background:var(--red);color:#fff;font:600 1rem var(--disp);cursor:pointer}#cdown:hover{background:var(--text);color:var(--panel)}@media(pointer:coarse),(max-width:1000px){#cdown{display:none}}
 /* numbers */
 .nm{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 40px}
 .nm li{border-top:4px solid var(--text);padding-top:12px}.nm b{display:block;font:600 clamp(2.3rem,4.6vw,3.8rem)/1 var(--disp);letter-spacing:-.03em;margin-bottom:8px}.nm a{font-size:.88rem;color:var(--muted);text-underline-offset:3px;display:inline-block;padding:4px 0}
-@media(max-width:800px){.nm{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px}}
+@media(max-width:800px){.nm{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px}.nm b{font-size:clamp(1.7rem,8.4vw,2.6rem)}}
 /* neighbourhood comparison */
 .cx{display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin:18px 0 8px}.cx label{flex:1 1 240px;font-weight:600}.cx select{display:block;width:100%;margin-top:6px;font-size:16px}
 .cr{border-top:1px solid var(--border);padding:16px 0}.cr h3{margin:0 0 8px;font-size:1.15rem}
@@ -479,6 +481,23 @@ select:hover,.sw input:hover{border-color:var(--text)}
 .ax :is(button,input,a,summary):focus-visible{outline:3px solid var(--accent);outline-offset:2px}.ax .kv{margin-top:10px}
 @media(max-width:1000px){.ax{display:flex;flex-direction:column;align-items:stretch}.ax-p,.ax-m{width:100%}.ax-p{padding:22px 18px 50px;display:contents;min-height:0}.ax-p>*{order:0;margin-left:18px!important;margin-right:18px!important;background:none}.ax h1{margin-top:22px}.ax-m{order:1;position:relative;top:0;height:min(56svh,460px);min-height:0;margin-top:16px}#aout{order:2;padding-bottom:50px}}
 </style>
+<style>
+/* ===== scrolling: the network map holds still while the scroll draws it ===== */
+.hx.pin{overflow:clip;height:380svh}
+.hx.pin .hx-in{position:sticky;top:var(--hh);height:calc(100svh - var(--hh));min-height:0;padding-top:clamp(16px,3.6svh,36px)}
+@media(max-height:860px){.hx.pin .hxt{font-size:2.5rem}.hx.pin .lede{margin-bottom:12px;font-size:1rem}.hx.pin #hcard p{min-height:0}.hx.pin .yrs{margin-top:10px}}
+/* entrances follow the scroll. Browsers without scroll timelines show everything at once */
+@supports(animation-timeline:view()){@media screen and (prefers-reduced-motion:no-preference){
+@keyframes rise{from{opacity:0;translate:0 44px}}
+@keyframes drift{from{translate:0 -5%}to{translate:0 5%}}
+@keyframes slide{from{translate:calc(60px*var(--n,1)) 0}}
+.hs2 .h-in:not(.bt)>:not(.dt,#hcmp),.bt>*,#hcmp>*,.nm li,.cg>*,.ed>*,.ed .rest>*,.stats li,.qn .grid a,.fb .h-in>*{animation:rise cubic-bezier(.16,1,.3,1) both;animation-timeline:view();animation-range:entry calc(0% + var(--d,0px)) entry calc(100% + 110px + var(--d,0px))}
+.hs2 .h-in>:is(.nm,.cg,.ed),.ed>.rest{animation:none!important}
+:is(.nm,.cg,.stats,.qn .grid)>:nth-child(3n+2){--d:35px}:is(.nm,.cg,.stats,.qn .grid)>:nth-child(3n){--d:70px}
+.home .xm{view-timeline:--pic}.home .xm img{scale:1.12;animation:fi .5s,drift linear both;animation-timeline:auto,--pic}
+.dt{view-timeline:--strip}.dt article{animation:slide cubic-bezier(.16,1,.3,1) both;animation-timeline:--strip;animation-range:entry 0% cover 55%}.dt article:nth-child(2){--n:2}.dt article:nth-child(3){--n:3}.dt article:nth-child(n+4){--n:4}
+}}
+</style>
 </head>
 <body>
 <header class="site-h"><div class="in">
@@ -498,7 +517,7 @@ select:hover,.sw input:hover{border-color:var(--text)}
    <fieldset id="clay"><legend>Show</legend><label><input type="checkbox" value="sub" checked>Subway and LRT</label><label><input type="checkbox" value="go" checked>GO train lines</label><label><input type="checkbox" value="dev">Proposed homes</label></fieldset>
    <label><span class="lb">Neighbourhoods by</span><select id="cmeas"><option value="">Off</option><option value="den">Population density</option><option value="inc">Household income</option><option value="rent">Renters</option><option value="tr">Transit commuters</option><option value="bmax">Tallest structure</option></select></label><div id="cleg" hidden></div><p class="nt" id="cex">Heights are stretched when you zoom out and true to scale up close.</p></div>
   <div id="cplaces" role="group" aria-label="Fly to a place"></div>
- </div></section>
+ </div><button type="button" id="cdown">Scroll past the map <span aria-hidden="true">↓</span></button></section>
  <section class="hs2 gray" aria-labelledby="h-ar"><div class="h-in bt"><div><h2 id="h-ar">What can you walk to?</h2><p>Enter an address, station or neighbourhood. See the stations, bus routes, schools, shops and parks you can reach on foot in 5, 10 or 15 minutes, how long transit takes to the main job centres, and the homes and transit planned nearby.</p></div><a class="b2 pri" href="#area">Open the neighbourhood explorer</a></div></section>
  <section class="hs2 plain" aria-labelledby="h-db"><div class="h-in bt"><div><h2 id="h-db">What is about to be built?</h2><p>Every project in the City’s pipeline, with its homes, height, status and dates. Filter by station, neighbourhood, type or status, or see the transit projects going in beside them.</p></div><p style="display:flex;gap:10px;flex-wrap:wrap"><a class="b2 pri" href="development/">Search developments</a><a class="b2" href="infrastructure/">See transit projects</a></p></div></section>
  <section class="hs2 gray" aria-labelledby="h-nu"><div class="h-in"><h2 id="h-nu">Toronto in numbers</h2><ul class="nm">
@@ -513,7 +532,7 @@ select:hover,.sw input:hover{border-color:var(--text)}
   <div class="cx"><label>First<select id="ha"></select></label><label>Second<select id="hb"></select></label><button type="button" class="btn alt" id="hswap">Surprise me</button></div><div id="hcmp" aria-live="polite"></div></div></section>
  <section class="hx" id="hero" aria-label="Interactive network map"><div class="hx-in">
   <div><h2 class="hxt">How the network grew</h2>
-   <p class="lede">Tap a station, ride the line stop by stop, or drag the year to watch the network grow.</p></div>
+   <p class="lede">Scroll or drag the year to watch the network grow. Tap a station, or ride the line stop by stop.</p></div>
   <div class="hx-lines" id="hlines" role="group" aria-label="Show one line"></div>
   <svg id="net" viewBox="250 290 1250 1110" preserveAspectRatio="xMaxYMin meet" role="img" aria-label="Map of Toronto’s subway and light rail lines. The station card beside it steps through every stop."></svg>
   <article id="hcard" aria-live="polite"></article>
@@ -1625,12 +1644,12 @@ const linesOf=s=>keys.filter(k=>L[k].s.includes(s)),first=s=>Math.min(...linesOf
 const STEPS=[[1954,"Canada’s first subway opens, from Union to Eglinton."],[1963,"The University line opens, from Union to St George."],[1966,"Line 2 opens, from Keele to Woodbine."],[1968,"Line 2 reaches Islington and Warden."],[1973,"The Yonge line reaches York Mills."],[1974,"The Yonge line reaches Finch."],[1978,"The Spadina line opens, as far as Wilson."],[1980,"Line 2 reaches Kipling and Kennedy."],[1987,"North York Centre is added between two working stations."],[1996,"Sheppard West opens, first named Downsview."],[2002,"Line 4 opens along Sheppard Avenue."],[2017,"Line 1 crosses the city boundary into Vaughan."],[2025,"Line 6 opens along Finch Avenue West."],[2026,"Line 5 opens along Eglinton Avenue."]];
 const names=Object.keys(P),yrs=Object.fromEntries(names.map(s=>[s,first(s)]));
 const ink={4:"#fff"};
-let step=STEPS.length-1,only="",cur="Union",line="1",timer=0,k=1;
+let drawn=0,step=STEPS.length-1,only="",cur="Union",line="1",timer=0,k=1;
 // drawing: lake, shore, faint GO lines, one segment per pair of stops, stops, marker
 let segs="",trains="";
-keys.forEach(l=>{const a=L[l].s;for(let i=1;i<a.length;i++){const p=P[a[i-1]],q=P[a[i]],
+keys.forEach(l=>{const a=L[l].s,seen={};for(let i=1;i<a.length;i++){const p=P[a[i-1]],q=P[a[i]],
   y=Math.max(...[a[i-1],a[i]].map(s=>s==="North York Centre"?1974:yr(l,s)));
-  segs+=`<line class="sg" pathLength="1" data-l="${l}" data-y="${y}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" style="stroke:${L[l].c}"/>`}
+  segs+=`<line class="sg" pathLength="1" data-l="${l}" data-y="${y}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" style="stroke:${L[l].c};--i:${seen[y]=(seen[y]??-1)+1}"/>`}
  if(!still){const pts=a.map(s=>P[s].slice(0,2).join(" ")),d="M"+pts.join("L"),n=l==="1"?3:l==="4"?1:2;
   for(let i=0;i<n;i++){const t=a.length*3.2;trains+=`<circle class="trn" data-l="${l}" r="7"><animateMotion dur="${t}s" begin="${(-t*i/n).toFixed(1)}s" repeatCount="indefinite" calcMode="linear" keyTimes="0;.5;1" keyPoints="0;1;0" path="${d}"/></circle>`}}});
 S.innerHTML=`<rect class="lake" x="-4000" y="-1000" width="9000" height="6000"/><path class="shore" d="M-4000 -1000 H5000 V520 H3140 ${LANDD.slice(LANDD.indexOf("L2850"),LANDD.lastIndexOf("Z"))} L-4000 1700Z"/>`+
@@ -1651,9 +1670,9 @@ function card(){
  <a class="tr" href="#explore/trip">Plan a trip from here</a>`;
  c.querySelector(".tr").onclick=()=>{$("#from").value=cur;if($("#to").value===cur)$("#to").value="";go()};
 }
-const pick=(s,l)=>{cur=s;if(l)line=l;else if(only&&L[only].s.includes(s))line=only;$("#hh").setAttribute("hidden","");place();card()};
+const pick=(s,l)=>{cur=s;$("#hcard").setAttribute("aria-live","polite");if(l)line=l;else if(only&&L[only].s.includes(s))line=only;$("#hh").setAttribute("hidden","");place();card()};
 function paint(){
- const Y=STEPS[step][0];
+ const Y=STEPS[step][0];S.classList.toggle("grow",Y!==drawn);drawn=Y;
  if(only&&!L[only].s.some(s=>yr(only,s)<=Y))only="";
  S.querySelectorAll(".sg").forEach(e=>{e.classList.toggle("off",+e.dataset.y>Y);e.classList.toggle("fade",!!only&&e.dataset.l!==only)});
  S.querySelectorAll(".dt0").forEach(e=>{const s=e.dataset.s;e.classList.toggle("off",yrs[s]>Y);e.classList.toggle("fade",!!only&&!L[only].s.includes(s))});
@@ -1682,6 +1701,13 @@ S.addEventListener("click",e=>{const s=near(e);if(s)pick(s)});
 if(!still){const b=$("#hmot");let on=true,seen=true;const set=()=>on&&seen?S.unpauseAnimations():S.pauseAnimations();b.hidden=false;b.onclick=()=>{on=!on;b.textContent=on?"Stop the trains":"Start the trains";set()};
  if("IntersectionObserver" in window)new IntersectionObserver(x=>{seen=x[0].isIntersecting;set()}).observe(S)}
 icon();paint();size();const ro=new ResizeObserver(size);ro.observe(S);
+// scrolling draws the network: held in place on wide screens, as the map passes on small ones
+if(!still){const box=$("#hero"),inn=box.firstElementChild,wide=matchMedia("(min-width:1001px) and (min-height:680px)");let at=-1,raf=0;
+ const read=()=>{raf=0;if(!box.offsetHeight)return;const v=innerHeight,r=(wide.matches?box:S).getBoundingClientRect(),h=$(".site-h").offsetHeight,
+   p=wide.matches?(h-r.top)/(r.height-inn.offsetHeight):(v*.85-r.top)/(v*.6),n=Math.max(0,Math.min(STEPS.length-1,Math.floor((p-.03)/.85*STEPS.length)));
+  if(n===at)return;at=n;if(n===step)return;stop();$("#hcard").setAttribute("aria-live","off");step=n;paint()};
+ const ask=()=>{raf=raf||requestAnimationFrame(read)},fit=()=>{box.classList.toggle("pin",wide.matches);box.style.setProperty("--hh",$(".site-h").offsetHeight+"px");ask()};
+ addEventListener("scroll",ask,{passive:true});addEventListener("resize",fit);addEventListener("hashchange",()=>setTimeout(fit));fit()}
 })();
 </script>
 <script>
@@ -2078,6 +2104,14 @@ function secNav(){const h=decodeURIComponent(location.hash.slice(1)),[v,a]=h.spl
 if(/^#(business|area|future|project|explore\/.+)/.test(location.hash))dispatchEvent(new HashChangeEvent("hashchange"));
 
 })();
+</script>
+<script src="assets/lenis.js?v=1.3.11"></script>
+<script>
+document.querySelector("#cdown").onclick=()=>document.querySelector(".ct").nextElementSibling.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+// smooth wheel scrolling (Lenis). The big maps keep the wheel for zooming; touch, keyboard and reduced motion stay native
+if(window.Lenis&&matchMedia("(pointer:fine) and (prefers-reduced-motion:no-preference)").matches){
+ const l=new Lenis({lerp:.1,autoRaf:true,allowNestedScroll:true,prevent:e=>e.matches("#cmap,#amap,#mw"),virtualScroll:({event})=>!event.metaKey});
+ addEventListener("hashchange",()=>l.scrollTo(scrollY,{immediate:true,force:true}),true)} // stop a glide before the next page opens
 </script>
 </body>
 </html>
