@@ -223,6 +223,11 @@ def main():
     places, missed = {k: [] for k in "gpmhsuklcdv"}, collections.Counter()
 
     def add(kind, name, lon, lat, *extra, limit=250):
+        x, y = quantize(lon, lat)
+        same = lambda n: re.sub(r"\(.*?\)|[^a-z0-9]", "", n.lower())
+        # The sources sometimes list one place twice, a building apart. Separate projects can share an address.
+        if kind != "d" and any(same(p[0]) == same(name) and math.dist(to_metres(p[1:3]), to_metres((x, y))) < 60 for p in places[kind]):
+            return False
         s = snap(lon, lat, limit)
         if s is None:
             missed[kind] += 1
@@ -235,6 +240,8 @@ def main():
     for lon, lat, _, sub, name in pois:
         kind = {"supermarket": "g", "pharmacy": "p", "mall": "m"}.get(sub)
         key = (kind, name, round(lon, 3), round(lat, 3))
+        if name and re.match("Bulk Barn|The Source Bulk Foods|Nutrition House", name):
+            continue  # tagged as supermarkets, but they don't sell a full grocery range
         if kind and in_city(lon, lat) and (name or kind != "m") and key not in seen:
             seen.add(key)
             add(kind, name or unnamed[kind], lon, lat)
@@ -251,8 +258,10 @@ def main():
     where = lambda f: f["geometry"]["coordinates"][0]
     for f in features("schools.geojson"):
         p, kind = f["properties"], f["properties"]["SCHOOL_TYPE_DESC"]
+        if re.search(r"closed|future address", p["NAME"], re.I):
+            continue  # the City lists the temporary site separately
         if kind in ("University", "College"):
-            add("u", title(p["NAME"]), *where(f))
+            add("u", re.sub(r" \d{3} \d{3}-\d{4}$", "", title(p["NAME"])), *where(f))
         elif kind == "Private":
             add("v", title(p["NAME"]), *where(f))
         else:
