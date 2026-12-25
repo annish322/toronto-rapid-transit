@@ -1,5 +1,5 @@
 // Side-by-side comparison of up to four stations or neighbourhoods. Data: data/compare.json from tools/build.mjs.
-import {load,esc,fmt,LINES} from "./map.js?v=20261225e";
+import {load,esc,fmt,LINES} from "./map.js?v=20261225f";
 const $=s=>document.querySelector(s),STAGE=["Under review","Approved or in progress","Built"];
 let D,mode="s",pick=[];const max={};
 const pct=v=>v+"%",sum=a=>a.reduce((x,y)=>x+y,0),live=x=>sum(x.dev.slice(0,2)),bul=k=>`<i class="bul" style="--c:${LINES[k]};--ci:${k==="1"||k==="5"?"#141414":"#fff"}">${k}</i>`;

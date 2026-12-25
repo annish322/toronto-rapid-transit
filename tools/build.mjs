@@ -2,7 +2,7 @@
 import fs from "fs";import path from "path";import zlib from "zlib";import {fileURLToPath} from "url";
 import * as W from "../assets/walk.js";import vm from "vm";import {make} from "./sections.mjs";
 const R=path.join(path.dirname(fileURLToPath(import.meta.url)),".."),rd=f=>fs.readFileSync(path.join(R,f),"utf8");
-const SITE="https://annish322.github.io/toronto-rapid-transit/",ASOF="December 24, 2026",DAY="2026-12-25",VER="20261225e";
+const SITE="https://annish322.github.io/toronto-rapid-transit/",ASOF="December 24, 2026",DAY="2026-12-25",VER="20261225f";
 const raw=zlib.gunzipSync(fs.readFileSync(path.join(R,"data/streets.bin"))),N=W.parse(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length));
 const D=JSON.parse(rd("data/places.json")),F=JSON.parse(rd("tools/site-facts.json")),src=rd("index.html"),con=n=>src.match(new RegExp(n+"=`([^`]*)`"))[1];
 const {slug,metres:dist,SPEED,ends}=W,esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"),fmt=n=>Math.round(n).toLocaleString("en-CA"),pl=(n,a,b=a+"s")=>`${fmt(n)} ${n===1?a:b}`;
