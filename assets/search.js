@@ -1,8 +1,8 @@
 // The search box in the header of every page: stations, neighbourhoods, landmarks, projects, developments and street addresses.
-import {load,esc,fmt,LINES} from "./map.js?v=20261225g";
+import {load,esc,fmt,LINES} from "./map.js?v=20261225k";
 const inp=document.querySelector("#hq"),ul=document.querySelector("#hq-l"),UP=new URL("../",import.meta.url),to=u=>new URL(u,UP).href,enc=encodeURIComponent;
 const nz=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f’'.]/g,"").replace(/[-–\s]+/g," ").trim();
-const OLD={"dundas":"TMU","eglinton west":"Cedarvale","downsview":"Sheppard West","vaughan metropolitan centre":"Vaughan MC","yonge and bloor":"Bloor-Yonge","yonge bloor":"Bloor-Yonge"},GR=["Stations","Neighbourhoods","Landmarks","Transit projects","Developments"];
+const OLD={"dundas":"TMU","eglinton west":"Cedarvale","downsview":"Sheppard West","vaughan metropolitan centre":"Vaughan MC","yonge and bloor":"Bloor-Yonge","yonge bloor":"Bloor-Yonge"},GR=["Stations","Neighbourhoods","Landmarks","Transit projects","Developments","Guides and research tools"];
 let D=null,go=[],ai=-1,tok=0;
 // data/search.json row: [group, name, address on this site, small print, size used to rank, extra]
 const data=()=>load("data/search.json").then(a=>D=D||a.map(r=>({g:r[0],n:r[1],u:r[2],t:r[3],w:r[4]||0,x:r[5],k:nz(r[1])})));

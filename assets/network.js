@@ -1,6 +1,6 @@
 // The network map at #explore: seven layers that switch on and off on their own, a legend, and one panel for whatever is selected.
-import {makeMap,load,box,calm,css,dark,esc,fmt,FC,FT,LINES} from "./map.js?v=20261225j";
-import * as P from "./panel.js?v=20261225j";
+import {makeMap,load,box,calm,css,dark,esc,fmt,FC,FT,LINES} from "./map.js?v=20261225k";
+import * as P from "./panel.js?v=20261225k";
 const GOC={"Lakeshore West":"#98002e","Lakeshore East":"#ee3124","Kitchener":"#00853e","Barrie":"#1e5ba8","Milton":"#e06a00","Richmond Hill":"#0099c7","Stouffville":"#8a5a2b"},GO=()=>dark.matches?"#63b98c":"#2f7a55",BUS=()=>dark.matches?"#7d9fcf":"#3f6ea6",DEV="#7a5cff";
 // [key, name, what the swatch looks like, on at the start]
 const LAY=[["sub","TTC subway","Lines 1, 2 and 4",1],["lrt","TTC light rail","Lines 5 and 6",1],["sc","TTC streetcar","10 routes",1],["bus","TTC bus","174 routes",0],["go","GO Transit","7 lines and UP Express",1],["fut","Future transit","Being built or proposed",0],["dev","Major developments","300 homes or more",0]];

@@ -1,5 +1,5 @@
 // Maps and the type filter on the infrastructure pages.
-import {makeMap,whenSeen,box,calm} from "./map.js?v=20261225g";
+import {makeMap,whenSeen,box,calm} from "./map.js?v=20261225k";
 const el=document.querySelector("#imap"),only=el&&el.dataset.only;let M=null;
 if(el)whenSeen(el,async()=>{M=await makeMap(el,{infra:true,only,label:only?"Map of this project":"Map of Toronto transit projects"});if(!M)return;const m=M.map;
  if(only){const p=M.infra.projects.find(p=>p.slug===only),pts=[...p.stops.map(s=>[s[1],s[2]]),...p.lines.flat().filter(c=>c[0]>-79.7&&c[0]<-79.05&&c[1]>43.55&&c[1]<43.95)];if(pts.length)m.fitBounds(box(pts),{padding:56,maxZoom:14.5,duration:0});return}
