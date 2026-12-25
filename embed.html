@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Toronto place card</title>
+<style>:root{color-scheme:light dark;--b:#fff;--t:#141414;--m:#595959;--l:#d6d6d6;--r:#b81a13}@media(prefers-color-scheme:dark){:root{--b:#1e1e1f;--t:#f4f4f4;--m:#b4b4b4;--l:#444;--r:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,sans-serif;color:var(--t);background:var(--b)}main{border:1px solid var(--l);border-top:4px solid #d8231b;padding:16px 18px;min-height:100vh}h1{font-size:1.4rem;line-height:1.15;margin:0}p{margin:4px 0 0;color:var(--m);font-size:.86rem}dl{margin:12px 0}dl div{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--l);padding:7px 0}dd{margin:0;font-weight:700;text-align:right}a{color:var(--r)}.go{font-weight:600;font-size:1rem}</style></head>
+<body><main id="c"><p>Loading…</p></main>
+<script>
+const e=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"),f=n=>Math.round(n).toLocaleString("en-CA"),c=document.querySelector("#c"),HOME='<a href="./" target="_blank" rel="noopener">Toronto Rapid Transit Explorer</a>';
+async function draw(){const m=/^#([sn])=([\w-]+)$/.exec(location.hash);let x,d;try{d=await(await fetch("data/compare.json?v=20261225i")).json()}catch(_){c.innerHTML="<p>The figures could not load. See "+HOME+".</p>";return}
+ const st=m&&m[1]==="s";x=m&&(st?d.stations:d.hoods).find(q=>q.slug===m[2]);if(!x||!x.dev){c.innerHTML="<h1>Place not found</h1><p>Choose one at "+HOME+".</p>";return}
+ const homes=x.dev[0]+x.dev[1],rows=st?[["Lines",x.lines.join(", ")],["Bus and streetcar routes, 5-minute walk",x.routes],["Trip to downtown, 8 to 9 am",x.com&&x.com[0]!=null?x.com[0]+" min":null],["Supermarkets, 10-minute walk",x.am.g],["Parks, 10-minute walk",x.am.r],["Homes proposed, 10-minute walk",f(homes)]]:[["Residents, 2021",f(x.pop)],["Within 10 minutes’ walk of a subway or LRT stop",x.sh.t+"% of the area"],["Near a supermarket",x.sh.g+"% of the area"],["Commuters who use transit, 2021",x.tr+"%"],["Homes proposed",f(homes)]];
+ c.innerHTML="<h1>"+e(x.n)+(st?" station":"")+"</h1><dl>"+rows.filter(r=>r[1]!=null).map(r=>"<div><dt>"+e(r[0])+"</dt><dd>"+e(r[1])+"</dd></div>").join("")+'</dl><a class="go" href="'+(st?"stations/":"neighbourhoods/")+x.slug+'.html" target="_blank" rel="noopener">See the full profile</a><p>'+HOME+". Contains information licensed under the Open Government Licence – Toronto"+(st?". Supermarkets: © OpenStreetMap contributors":" and © OpenStreetMap contributors")+".</p>"}
+draw();addEventListener("hashchange",draw);
+</script></body></html>
