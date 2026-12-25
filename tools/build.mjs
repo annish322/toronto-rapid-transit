@@ -6,7 +6,7 @@ const R=path.join(path.dirname(fileURLToPath(import.meta.url)),".."),rd=f=>fs.re
 const cards=a=>`<dl class="cds">${a.filter(x=>x&&x[1]!==null&&x[1]!==undefined&&x[1]!=="").map(([t,v,s])=>`<div><dt>${t}</dt><dd>${v}</dd>${s?`<small>${s}</small>`:""}</div>`).join("")}</dl>`,tab=(id,t,h)=>`<section id="${id}" data-tab="${t}">${h}</section>`;
 const pmap=(o,note)=>`<div class="mapbox"><div id="pmap"></div></div><script type="application/json" id="pdata">${JSON.stringify(o).replace(/</g,"\\u003c")}</script><p class="nt" id="ptip" role="status">${note}</p>`;
 const TTCP=JSON.parse(fs.readFileSync(new URL("ttc-pages.json",import.meta.url),"utf8")),RIDE="https://cdn.ttc.ca/-/media/Project/TTC/DevProto/Documents/Home/Transparency-and-accountability/Subway-Ridership-20232024.pdf?rev=4424b4bf53e443bd85031beab56649b7";
-const SITE="https://annish322.github.io/toronto-rapid-transit/",ASOF="December 24, 2026",VER="20261225i";
+const SITE="https://annish322.github.io/toronto-rapid-transit/",ASOF="December 24, 2026",VER="20261225j";
 const raw=zlib.gunzipSync(fs.readFileSync(path.join(R,"data/streets.bin"))),N=W.parse(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length));
 const D=JSON.parse(rd("data/places.json")),F=JSON.parse(rd("tools/site-facts.json")),src=rd("index.html"),con=n=>src.match(new RegExp(n+"=`([^`]*)`"))[1];
 const {slug,metres:dist,SPEED,ends}=W,esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"),fmt=n=>Math.round(n).toLocaleString("en-CA"),pl=(n,a,b=a+"s")=>`${fmt(n)} ${n===1?a:b}`;
