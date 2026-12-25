@@ -1707,7 +1707,7 @@ if(!still){const box=$("#hero"),inn=box.firstElementChild,wide=matchMedia("(min-
    p=wide.matches?(h-r.top)/(r.height-inn.offsetHeight):(v*.85-r.top)/(v*.6),n=Math.max(0,Math.min(STEPS.length-1,Math.floor((p-.03)/.85*STEPS.length)));
   if(n===at)return;at=n;if(n===step)return;stop();$("#hcard").setAttribute("aria-live","off");step=n;paint()};
  const ask=()=>{raf=raf||requestAnimationFrame(read)},fit=()=>{box.classList.toggle("pin",wide.matches);box.style.setProperty("--hh",$(".site-h").offsetHeight+"px");ask()};
- addEventListener("scroll",ask,{passive:true});addEventListener("resize",fit);addEventListener("hashchange",()=>setTimeout(fit));fit()}
+ addEventListener("scroll",ask,{passive:true});addEventListener("resize",fit);new ResizeObserver(fit).observe($(".site-h"));fit()} // the header grows when its second row appears
 })();
 </script>
 <script>
