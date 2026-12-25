@@ -23,12 +23,13 @@ export async function makeMap(el,o={}){
   map.addControl(new m.NavigationControl({showCompass:false}),"top-right");map.touchZoomRotate.disableRotation();
   map.getCanvas().setAttribute("aria-label",o.label||"Map. Use the arrow keys to move, and plus and minus to zoom.");
   await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error("timeout")),20000);map.once("style.load",()=>{clearTimeout(t);ok()})});
+  if(o.bare){say("");return{map,infra,rail,m}} // the network map draws its own layers
   const w=(a,b)=>["interpolate",["linear"],["zoom"],10,a,15,b],txt=css("--text"),pan=css("--panel");
   map.addSource("rail",{type:"geojson",data:FC([...Object.values(rail.go).map(c=>FT("LineString",c,{t:"go",c:dark.matches?"#5c9c7c":"#7fa893"})),...Object.entries(rail.ttc).map(([k,c])=>FT("LineString",c,{t:"ttc",c:LINES[k]}))])});
   map.addSource("stn",{type:"geojson",data:FC(infra.stations.map(s=>FT("Point",[s[1],s[2]],{n:s[0],k:s[3]})))});
   const pr=infra.projects.filter(p=>o.only?p.slug===o.only:o.infra&&!p.wide);
-  map.addSource("inf",{type:"geojson",data:FC(pr.flatMap(p=>(p.lines||[]).map(c=>FT("LineString",c,{c:p.c,s:p.s,slug:p.slug}))))});
-  map.addSource("infs",{type:"geojson",data:FC(pr.flatMap(p=>(p.stops||[]).map(s=>FT("Point",[s[1],s[2]],{n:s[0],c:p.c,slug:p.slug,p:p.n}))))});
+  map.addSource("inf",{type:"geojson",data:FC(pr.flatMap(p=>(p.lines||[]).map(c=>FT("LineString",c,{c:p.c,s:p.s,slug:p.slug,k:p.kind}))))});
+  map.addSource("infs",{type:"geojson",data:FC(pr.flatMap(p=>(p.stops||[]).map(s=>FT("Point",[s[1],s[2]],{n:s[0],c:p.c,slug:p.slug,p:p.n,s:p.s,k:p.kind}))))});
   const ln=(id,src,f,wd,x={})=>map.addLayer({id,type:"line",source:src,filter:f,layout:{"line-join":"round",...(x["line-dasharray"]?{}:{"line-cap":"round"})},paint:{"line-color":["get","c"],"line-width":wd,...x}});
   ln("rail-go","rail",["==",["get","t"],"go"],w(1,2.5));ln("rail-ttc","rail",["==",["get","t"],"ttc"],w(2,6),{"line-opacity":pr.length?.55:1});
   ln("inf-bed","inf",["!=",["get","s"],"x"],w(6,12),{"line-color":pan});
@@ -38,5 +39,5 @@ export async function makeMap(el,o={}){
   map.addLayer({id:"infs",type:"circle",source:"infs",paint:{"circle-color":pan,"circle-stroke-color":["get","c"],"circle-stroke-width":w(2.4,4),"circle-radius":w(3.4,8)}});
   const lab=(id,src,z,x={})=>map.addLayer({id,type:"symbol",source:src,minzoom:z,layout:{"text-field":["get","n"],"text-font":["Noto Sans Bold"],"text-size":w(11,14),"text-offset":[0,.9],"text-anchor":"top","text-optional":true,...x},paint:{"text-color":txt,"text-halo-color":pan,"text-halo-width":1.8}});
   lab("stn-t","stn",12.4);map.setFilter("stn-t",["<",["get","k"],2]);lab("infs-t","infs",o.only?9:11.4);
-  say("");return{map,infra,m}
+  say("");return{map,infra,rail,m}
  }catch(e){el.hidden=true;say(e.message==="webgl"?"This browser has graphics turned off, so the map can’t be shown. Everything else on the page still works.":"The map could not load. Everything else on the page still works. Reload to try again.");return null}}
