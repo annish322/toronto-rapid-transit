@@ -1,5 +1,5 @@
 // The development database: filters, skyline, list, map and project details. Data: data/dev.json, data/dev-detail.json (made by tools/developments.py and tools/build.mjs).
-import {makeMap,css,FC,FT,esc,fmt,load,whenSeen,box,calm,dark} from "./map.js?v=20261225e";
+import {makeMap,css,FC,FT,esc,fmt,load,whenSeen,box,calm,dark} from "./map.js?v=20261225f";
 const $=s=>document.querySelector(s),X0=-79.66,Y0=43.56,ll=r=>[X0+r[1]/1e5,Y0+r[2]/1e5];
 const STAGE=["Under review","Approved or in progress","Built"];
 const TYPE=["","Homes only","Homes with shops, offices or other space","No homes"];
