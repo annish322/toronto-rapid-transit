@@ -6,7 +6,7 @@ Interactive Toronto rapid transit map and trip planner.
 Run these in order:
 
 1. `python tools/refresh.py` rebuilds the walking network, places and routes in `data/` from City of Toronto, TTC and OpenStreetMap sources.
-2. `python tools/developments.py` rebuilds the development database (`data/dev.json`, `data/dev-detail.json`). It matches projects in the City's Development Pipeline to building permits by address. Read the rules at the top of the file before changing a stage.
+2. `python tools/developments.py` rebuilds the development database (`data/dev.json`, `data/dev-detail.json`). Projects and their status come from the City's Development Pipeline.
 3. `python tools/context.py` rebuilds the extra census figures and the Major Transit Station Areas.
 4. `node tools/build.mjs` generates every page in `stations/`, `neighbourhoods/`, `development/`, `infrastructure/`, `compare/` and `research/`, the sitemap, and the menus and homes figures in `index.html`.
 

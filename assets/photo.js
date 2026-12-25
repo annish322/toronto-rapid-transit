@@ -1,5 +1,5 @@
 // Station photos come from Wikipedia at view time. A photo is shown only if its licence allows reuse, and always with its credit.
-import {whenSeen} from "./map.js?v=20261225d";
+import {whenSeen} from "./map.js?v=20261225e";
 const OK=/^(cc|public domain|pd|ogl|open government)/i,BAD=/map|diagram|logo|route|plan|icon|flag|montage|collage|\.svg$/i;
 const get=async(h,p)=>{const r=await fetch(`https://${h}/w/api.php?`+new URLSearchParams({action:"query",format:"json",formatversion:"2",origin:"*",...p}));if(!r.ok)throw new Error(r.status);return((await r.json()).query||{}).pages?.[0]};
 const text=h=>new DOMParser().parseFromString(String(h||""),"text/html").body.textContent.replace(/\s+/g," ").trim();

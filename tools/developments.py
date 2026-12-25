@@ -4,9 +4,8 @@
     python tools/developments.py       # downloads to tools/.cache, about 430 MB; run tools/refresh.py first
     node tools/build.mjs               # adds walking distances to stations and regenerates the pages
 
-Projects come from the Development Pipeline. Permits are matched to a project only when the permit's street
-address is one of the addresses on the project's planning application AND the permit was applied for after the
-planning application was received. Nothing is matched by distance or by name.
+Projects, homes, floor area and status come from the Development Pipeline. Dates, application types and
+related files come from the development applications at the same address.
 """
 import collections, json, re
 
@@ -23,11 +22,7 @@ R.SOURCES.update({
     "address.csv": ("address-points-municipal-toronto-one-address-repository", "Address Points - 4326.csv"),
     "muni.geojson": ("former-municipality-boundaries", "Former Municipality Boundaries Data - 4326.geojson"),
 })
-PERMIT_COLUMNS = ["PERMIT_NUM", "REVISION_NUM", "PERMIT_TYPE", "STRUCTURE_TYPE", "WORK", "STREET_NUM", "STREET_NAME", "STREET_TYPE",
-                  "STREET_DIRECTION", "GEO_ID", "APPLICATION_DATE", "ISSUED_DATE", "COMPLETED_DATE", "STATUS", "DWELLING_UNITS_CREATED", "BUILDER_NAME"]
 DEAD = re.compile(r"cancel|refused|withdrawn|abandon|revoked|superseded|not accepted", re.I)
-HOUSING = r"apartment|condo|multiple|mixed|townhouse|stacked|residential|dormitor|home for the aged|retirement|student"
-COMPANY = re.compile(r"\b(inc|ltd|limited|corp|corporation|lp|gp|llp|partnership|developments?|construction|constructors?|contracting|builders?|homes|group|holdings|properties|company|co)\b\.?", re.I)
 WORDS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
 TYPES = {"OZ": "Rezoning", "SA": "Site plan", "CD": "Condominium", "SB": "Subdivision", "PL": "Part lot control"}
 
@@ -60,9 +55,6 @@ def storeys(text):
     return best
 
 
-# Projects checked by hand whose permits are filed under other addresses. Add one only with a City source that ties the address to the project.
-ALSO_AT = {"19 114197 WET 03 OZ": ["5207 DUNDAS ST W", "970 KIPLING AVE"]}  # Bloor-Kipling Housing Now blocks (City of Toronto / CreateTO)
-
 
 def main():
     R.download()
@@ -78,30 +70,11 @@ def main():
         files_at[a].add(k)
     lonlat = pyproj.Transformer.from_crs(7991, 4326, always_xy=True)
 
-    permits = pd.concat([read(f, usecols=PERMIT_COLUMNS) for f in ("active.csv", "cleared.csv")])
-    permits["address"] = address(permits)
-    permits = permits[~permits.STATUS.str.contains(DEAD)].drop_duplicates(["PERMIT_NUM", "REVISION_NUM", "PERMIT_TYPE", "address"])
-    new = permits.WORK.eq("New Building") | permits.PERMIT_TYPE.eq("New Building")
-    part = permits.WORK.str.extract(r"Partial Permit - (.*)")[0].fillna("")
-    kind = pd.Series("", permits.index)
-    kind[permits.PERMIT_TYPE.eq("Demolition Folder (DM)")] = "demolition"
-    kind[part.str.contains("Shoring", case=False)] = "shoring"
-    kind[part.str.contains("Foundation", case=False)] = "foundation"
-    kind[part.str.contains("Structural Framing", case=False)] = "structure"
-    building = new & ~permits.PERMIT_TYPE.str.contains(r"Plumbing|Mechanical|Drain|Demolition|Fire|Designated|Temporary|Alternative|DeferredFees|Portable")
-    kind[building] = "building"
-    permits = permits[kind != ""].assign(kind=kind[kind != ""])
-    permits_at = {a: g for a, g in permits.groupby("address")}
-
     hoods = [(f["properties"]["AREA_NAME"], shape(f["geometry"])) for f in R.features("hoods.geojson")]
     towns = [(f["properties"]["AREA_NAME"], shape(f["geometry"])) for f in R.features("muni.geojson")]
     inside = lambda shapes, p: next((n for n, g in shapes if g.contains(p)), None) or min(shapes, key=lambda s: s[1].distance(p))[0]
     [shapely.prepare(g) for _, g in hoods + towns]
 
-    pipe_at = collections.defaultdict(set)
-    for k, a in zip(pipe["Application Number"].str.strip(), pipe.Address):
-        for one in addresses.get(k, set()) | {" ".join(a.split()).upper()}:
-            pipe_at[one].add(k)
     core, detail, unplaced = [], {}, 0
     for r in pipe.to_dict("records"):
         key, where = r["Application Number"].strip(), " ".join(r["Address"].split()).upper()
@@ -111,38 +84,12 @@ def main():
             continue
         lon, lat = lonlat.transform(at.X, at.Y)
         point, received, text = Point(lon, lat), r["Date Received"], clean(r["Description"])
-        mine = addresses.get(key, set()) | {where} | set(ALSO_AT.get(key, ()))
+        mine = addresses.get(key, set()) | {where}
         homes, res, non = (int(float(r[c] or 0)) for c in ("Proposed Residential Units", "Proposed Residential Gross Floor Area", "Proposed Non-Residential Gross Floor Area"))
-        found = [permits_at[a] for a in mine if a in permits_at]
-        found = pd.concat(found) if found else permits.iloc[:0]
-        found = found[found.APPLICATION_DATE >= received].drop_duplicates(["PERMIT_NUM", "REVISION_NUM", "PERMIT_TYPE"])
-        if homes >= 20:  # a detached house on a tower site is someone else's project
-            found = found[(found.kind != "building") | found.STRUCTURE_TYPE.str.contains(HOUSING, case=False) & ~found.STRUCTURE_TYPE.str.contains("Detached|Laneway|Garage")
-                          | (pd.to_numeric(found.DWELLING_UNITS_CREATED, errors="coerce") > 4)]
-        steps, main_permits = [], found[found.kind == "building"]
-        for k in ("demolition", "shoring", "foundation", "structure", "building"):
-            g = found[found.kind == k]
-            if len(g):
-                issued = sorted(d for d in g.ISSUED_DATE if d)
-                done = sorted(d for d in g.COMPLETED_DATE if d)
-                steps.append([k, min(g.APPLICATION_DATE), issued[0] if issued else "", done[-1] if len(done) == len(g) else "", len(g)])
-        units, ready = {}, set()
-        for p in main_permits.itertuples():
-            u = pd.to_numeric(p.DWELLING_UNITS_CREATED, errors="coerce")
-            if p.ISSUED_DATE:
-                ready.add(p.PERMIT_NUM)
-            units[p.PERMIT_NUM] = max(units.get(p.PERMIT_NUM, 0), 0 if pd.isna(u) else int(u))
-        issued = bool(main_permits.ISSUED_DATE.ne("").any())
-        status = {"Active": "active", "Under Review": "review", "Built": "built"}[r["Pipeline Status"]]
-        stage = {"built": 4, "review": 0}.get(status, 3 if issued else 2 if len(main_permits) else 1)
-        # Two pipeline projects at one address: the City's files don't say which one a permit belongs to.
-        shared = [k for a in mine for k in pipe_at[a] if k != key]
-        if shared and stage in (2, 3):
-            stage = 1
+        stage = {"Under Review": 0, "Active": 1, "Built": 2}[r["Pipeline Status"]]
         kin = {k for a in mine for k in files_at.get(a, ())} - {key}
         related = sorted(({"f": k, "t": TYPES[files[k].APPLICATION_TYPE.strip()], "d": files[k].DATE_SUBMITTED[:10], "s": files[k].STATUS.strip()} for k in kin
                           if files[k].DATE_SUBMITTED[:10] >= "2008"), key=lambda x: x["d"])[-8:]
-        builders = sorted({" ".join(b.split()).title() for b in main_permits.BUILDER_NAME if COMPANY.search(b)})
         file = files.get(key)
         x, y = R.quantize(lon, lat)
         ident = len(core)
@@ -150,8 +97,7 @@ def main():
                      inside(hoods, point), R.title(inside(towns, point)), key])
         detail[ident] = {k: v for k, v in dict(
             x=text, l=r["Application Information Centre Link"], fs=file.STATUS.strip() if file is not None else "", t=TYPES.get(key[-2:], ""),
-            m=max((d[:10] for d in apps.loc[apps.key == key, "COMMUNITY_MEETING_DATE"] if d), default=""), g=res, s=steps, r=related, b=builders,
-            u=sum(units.values()), i=sum(units[n] for n in ready), z=len(set(shared)), pn=sorted(units)[:12]).items() if v}
+            m=max((d[:10] for d in apps.loc[apps.key == key, "COMMUNITY_MEETING_DATE"] if d), default=""), g=res, r=related).items() if v}
     order = sorted(range(len(core)), key=lambda i: -core[i][4] * 1000 - core[i][7] / 1000)
     fields = ["address", "x", "y", "stage", "homes", "storeys", "type", "nonres", "received", "hood", "town", "file"]
     asof = json.loads((R.OUT / "places.json").read_text())["asof"]

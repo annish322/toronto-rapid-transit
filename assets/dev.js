@@ -1,14 +1,14 @@
 // The development database: filters, skyline, list, map and project details. Data: data/dev.json, data/dev-detail.json (made by tools/developments.py and tools/build.mjs).
-import {makeMap,css,FC,FT,esc,fmt,load,whenSeen,box,calm,dark} from "./map.js?v=20261225d";
+import {makeMap,css,FC,FT,esc,fmt,load,whenSeen,box,calm,dark} from "./map.js?v=20261225e";
 const $=s=>document.querySelector(s),X0=-79.66,Y0=43.56,ll=r=>[X0+r[1]/1e5,Y0+r[2]/1e5];
-const STAGE=["Under review","Approved, no permit found","Building permit applied for","Building permit issued","Built"];
+const STAGE=["Under review","Approved or in progress","Built"];
 const TYPE=["","Homes only","Homes with shops, offices or other space","No homes"];
 const R={a:0,s:3,homes:4,st:5,ty:6,nr:7,rec:8,hood:9,town:10,file:11,near:12};
 const slug=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const day=d=>d?new Date(d+"T12:00:00").toLocaleDateString("en-CA",{year:"numeric",month:"short",day:"numeric"}):"";
 const nz=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’'.]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 let D,ROW,F0,hit=[],sel=null,shown=40,M=null,skies=[];
-const F={q:"",s:"",w:"10",t:"",h:"",k:"",n:"",y:"",st:[0,1,2,3],o:"homes"},DEF=JSON.stringify(F);
+const F={q:"",s:"",w:"10",t:"",h:"",k:"",n:"",y:"",st:[0,1],o:"homes"},DEF=JSON.stringify(F);
 const el={list:$("#dlist"),det:$("#ddet"),sum:$("#dsum"),sky:$("#sky"),tip:$("#skytip")};
 
 const walkTo=(r,i)=>{const n=r[R.near];for(let j=0;j<n.length;j+=2)if(n[j]===i)return n[j+1];return Infinity};
@@ -26,13 +26,13 @@ function draw(keep){
  const si=run();if(!keep)shown=40;
  const n=hit.reduce((a,i)=>a+ROW[i][R.homes],0),wh=F.s?` within a ${F.w}-minute walk of ${F.s}`:F.h?` in ${F.h}`:F.t?` in ${F.t}`:"";
  el.sum.innerHTML=`<b>${fmt(hit.length)}</b> ${hit.length===1?"project":"projects"}${esc(wh)}, <b>${fmt(n)}</b> homes`;
- const cnt=[0,0,0,0,0],hs=[0,0,0,0,0];F0.forEach(i=>{const r=ROW[i];cnt[r[3]]++;hs[r[3]]+=r[4]});
+ const cnt=[0,0,0],hs=[0,0,0];F0.forEach(i=>{const r=ROW[i];cnt[r[3]]++;hs[r[3]]+=r[4]});
  document.querySelectorAll("#dst button").forEach(b=>{const s=+b.dataset.s;b.setAttribute("aria-pressed",F.st.includes(s));b.querySelector("small").textContent=`${fmt(cnt[s])} ${cnt[s]===1?"project":"projects"}, ${fmt(hs[s])} homes`});
- el.list.innerHTML=hit.length?hit.slice(0,shown).map(i=>item(i,si)).join(""):`<li class="none"><b>No projects match these filters.</b> Try a longer walk, another stage or a wider area.</li>`;
+ el.list.innerHTML=hit.length?hit.slice(0,shown).map(i=>item(i,si)).join(""):`<li class="none"><b>No projects match these filters.</b> Try a longer walk, another status or a wider area.</li>`;
  $("#dmore").hidden=hit.length<=shown;$("#dclear").hidden=JSON.stringify(F)===DEF;
  sky();mapDraw();save()}
 function save(){const p=new URLSearchParams();for(const k in F){const v=k==="st"?F.st.join(""):F[k],d=JSON.parse(DEF)[k],dv=k==="st"?d.join(""):d;if(v!==dv&&!(k==="w"&&!F.s))p.set(k,v)}if(sel!==null)p.set("p",ROW[sel][R.file]);const h=p.toString();history.replaceState(null,"",h?"#"+h:location.pathname+location.search)}
-function read(){const p=new URLSearchParams(location.hash.slice(1));Object.assign(F,JSON.parse(DEF));for(const k in F)if(p.has(k))F[k]=k==="st"?[...p.get(k)].map(Number).filter(x=>x<5):p.get(k);
+function read(){const p=new URLSearchParams(location.hash.slice(1));Object.assign(F,JSON.parse(DEF));for(const k in F)if(p.has(k))F[k]=k==="st"?[...p.get(k)].map(Number).filter(x=>x<3):p.get(k);
  if(F.s&&!D.stations.some(s=>s[0]===F.s))F.s="";if(!["5","10","15"].includes(F.w))F.w="10";const x=p.get("p"),i=x?ROW.findIndex(r=>r[R.file]===x):-1;sel=i<0?null:i;
  $("#dq").value=F.q;$("#ds").value=F.s;$("#dw").value=F.w;$("#dt").value=F.t;$("#dh").value=F.h;$("#dk").value=F.k;$("#dn").value=F.n;$("#dy").value=F.y;$("#do").value=F.o;near()}
 const near=()=>{$("#dw").disabled=!F.s;$("#do option[value=near]").disabled=!F.s;if(!F.s&&F.o==="near"){F.o="homes";$("#do").value="homes"}};
@@ -45,7 +45,7 @@ function sky(){let a=-79.645,b=-79.12;
  const from=[...view],t0=performance.now();cancelAnimationFrame(anim);const step=t=>{const k=calm?1:Math.min(1,(t-t0)/450),e=1-(1-k)**3;view=[from[0]+(a-from[0])*e,from[1]+(b-from[1])*e];paint();if(k<1)anim=requestAnimationFrame(step)};
  if(from[0]===a&&from[1]===b)paint();else anim=requestAnimationFrame(step)}
 function paint(){const c=el.sky,W=c.clientWidth,H=c.clientHeight,k=Math.min(2,devicePixelRatio||1);if(!W)return;if(c.width!==Math.round(W*k)||c.height!==Math.round(H*k)){c.width=Math.round(W*k);c.height=Math.round(H*k)}
- const g=c.getContext("2d"),base=H-44,X=l=>(l-view[0])/(view[1]-view[0])*W,Y=s=>base-s/TOP*(base-14),col=[0,1,2,3,4].map(s=>css("--s"+s)),mut=css("--muted"),bor=css("--border"),txt=css("--text");
+ const g=c.getContext("2d"),base=H-44,X=l=>(l-view[0])/(view[1]-view[0])*W,Y=s=>base-s/TOP*(base-14),col=[0,1,2].map(s=>css("--s"+s)),mut=css("--muted"),bor=css("--border"),txt=css("--text");
  g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);g.font=`500 13px "Instrument Sans",system-ui,sans-serif`;
  g.strokeStyle=bor;g.fillStyle=mut;g.lineWidth=1;g.textAlign="left";[25,50,75,100].forEach(s=>{const y=Math.round(Y(s))+.5;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()});
  const zoom=.525/(view[1]-view[0]),bw=Math.max(W<600?1.6:2.4,Math.min(26,2.4*Math.sqrt(zoom)*1.6)),on=new Set(hit);skies=[];
@@ -64,7 +64,6 @@ el.sky.onpointerleave=()=>el.tip.hidden=true;el.sky.onclick=e=>{const h=pick(e);
 new ResizeObserver(()=>D&&paint()).observe(el.sky);dark.addEventListener("change",()=>D&&paint());
 
 // ---- one project ----
-const KIND={demolition:"Demolition permit",shoring:"Shoring permit",foundation:"Foundation permit",structure:"Structural permit",building:"Building permit"};
 async function open(i,jump){sel=i;const r=ROW[i];el.det.hidden=false;$("#dside").classList.add("one");
  el.det.innerHTML=`<button type="button" class="back">Back to the list</button><h2>${esc(r[0])}</h2><p class="nt">Loading the City’s records…</p>`;mark();save();paint();mapSel(jump);
  if(jump&&innerWidth<1000)$("#dside").scrollIntoView({behavior:calm?"auto":"smooth"});
@@ -72,33 +71,30 @@ async function open(i,jump){sel=i;const r=ROW[i];el.det.hidden=false;$("#dside")
  const ev=[];const add=(d,t,n="")=>d&&ev.push([d,t,n]);
  add(r[R.rec],"Application received",x?.t||"");
  if(x){add(x.m,"Community meeting held");
-  (x.s||[]).forEach(([k,ap,is,done,c])=>{const m=c>1?`${c} permits; first date shown`:"";add(ap,KIND[k]+" applied for",m);add(is,KIND[k]+" issued",m);add(done,KIND[k]+(c>1?" work: latest closed":" closed"),"The City closes a permit once work is finished")});
   (x.r||[]).forEach(q=>add(q.d,q.t+" application received",`File ${q.f}, ${q.s.toLowerCase()}`))}
  ev.sort((a,b)=>a[0]<b[0]?-1:1);
  const st=[];for(let j=0;j<r[R.near].length;j+=2)st.push([D.stations[r[R.near][j]],r[R.near][j+1]]);st.sort((a,b)=>a[1]-b[1]);
- const p=ll(r),kv=[["Homes proposed",r[R.homes]?fmt(r[R.homes]):"None"],["Height",r[R.st]?`${r[R.st]} storeys`:"Not stated in the City’s description"],["Type",TYPE[r[R.ty]]],["Non-residential space",r[R.nr]?fmt(r[R.nr])+" m²":"None listed"],["Developer",x?.b?.length?`Not published. Building permits name <b>${x.b.map(esc).join(", ")}</b> as builder`:"Not published in the City’s open data"],["Expected completion","Not published by the City"]];
- if(x?.i)kv.splice(1,0,["Homes on issued permits",fmt(x.i)]);
+ const p=ll(r),kv=[["Homes proposed",r[R.homes]?fmt(r[R.homes]):"None"],["Height",r[R.st]?`${r[R.st]} storeys`:"Not stated in the City’s description"],["Type",TYPE[r[R.ty]]],["Non-residential space",r[R.nr]?fmt(r[R.nr])+" m²":"None listed"],["Developer","Not published in the City’s open data"],["Expected completion","Not published by the City"]];
  el.det.innerHTML=`<button type="button" class="back">Back to the list</button><h2 tabindex="-1">${esc(r[0])}</h2><p class="stg">${stageDot(r[3])}<b>${STAGE[r[3]]}</b></p>
- <p class="nt">${["The City is still deciding on this application.","The City lists this project as active and past review, but we found no building permit at its address. A permit filed under another address would be missed.","A building permit application is on file. It has not been issued.","At least one building permit for new construction has been issued. Construction may or may not have started.","The City lists this project as built."][r[3]]}</p>
+ <p class="nt">${["The City is still deciding on this application.","The City lists this project as active. That covers everything from a new approval to a site under construction.","The City lists this project as built."][r[3]]}</p>
  ${x?.x?`<p>${esc(x.x.length>520?x.x.slice(0,520).replace(/\s\S*$/,"")+"…":x.x)}</p>`:""}
  <dl class="kvs">${kv.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
  <h3>Record so far</h3><ol class="tl">${ev.map(e=>`<li><time datetime="${e[0]}">${day(e[0])}</time><span>${esc(e[1])}${e[2]?`<small>${esc(e[2])}</small>`:""}</span></li>`).join("")}</ol>
- ${x?"":`<p>The permit record could not load. <button type="button" class="lk" data-again="${i}">Try again</button></p>`}
- ${x?.z?`<p class="nt">${x.z===1?"Another project shares":x.z+" other projects share"} this address, so permits here may belong to ${x.z===1?"either":"any"} of them. The stage above is the cautious reading.</p>`:""}
+ ${x?"":`<p>The City’s record could not load. <button type="button" class="lk" data-again="${i}">Try again</button></p>`}
  <h3>Transit on foot</h3>${st.length?`<ul class="stl">${st.slice(0,8).map(([s,m])=>`<li>${s[4]?`<a href="../${s[4]}">${esc(s[0])}</a>`:esc(s[0])}${s[3]===2?" <small>planned, approximate</small>":""}<b>${mins(m)} min</b></li>`).join("")}</ul>`:"<p>No rapid transit or GO station within a 15-minute walk.</p>"}
  <p class="acts"><a class="btn" href="../#area/${p[1].toFixed(5)},${p[0].toFixed(5)}/${encodeURIComponent(r[0])}">Explore around this address</a></p>
  <p>Neighbourhood: <a href="../neighbourhoods/${slug(r[R.hood])}.html">${esc(r[R.hood])}</a>, in the former municipality of ${esc(r[R.town])}.</p>
- <p class="nt">City file ${esc(r[R.file])}${x?.fs?`, ${esc(x.fs.toLowerCase())}`:""}. ${x?.l?`<a href="${esc(x.l.replace(/^http:/,"https:"))}" target="_blank" rel="noopener">See the application on the City’s site</a>.`:""}${x?.pn?.length?` Permits matched: ${x.pn.slice(0,12).map(esc).join(", ")}${x.pn.length>12?` and ${x.pn.length-12} more`:""}.`:""}</p>`;
+ <p class="nt">City file ${esc(r[R.file])}${x?.fs?`, ${esc(x.fs.toLowerCase())}`:""}. ${x?.l?`<a href="${esc(x.l.replace(/^http:/,"https:"))}" target="_blank" rel="noopener">See the application on the City’s site</a>.`:""}</p>`;
  if(jump)el.det.querySelector("h2").focus({preventScroll:true})}
 function close(){sel=null;el.det.hidden=true;$("#dside").classList.remove("one");mark();save();paint();mapSel()}
 const mark=()=>el.list.querySelectorAll("button").forEach(b=>+b.dataset.i===sel?b.setAttribute("aria-current","true"):b.removeAttribute("aria-current"));
 
 // ---- map ----
 const feats=()=>FC(hit.map(i=>FT("Point",ll(ROW[i]),{i,s:ROW[i][3],u:ROW[i][4]})).reverse());
-async function mapInit(){M=await makeMap($("#dmap"),{infra:true,label:"Map of development projects. The list beside it has the same projects."});if(!M)return;const m=M.map,c=[0,1,2,3,4].map(s=>css("--s"+s));
+async function mapInit(){M=await makeMap($("#dmap"),{infra:true,label:"Map of development projects. The list beside it has the same projects."});if(!M)return;const m=M.map,c=[0,1,2].map(s=>css("--s"+s));
  m.addSource("dev",{type:"geojson",data:feats()});m.addSource("one",{type:"geojson",data:FC([])});
  const rad=["interpolate",["linear"],["zoom"],10,["+",2,["/",["sqrt",["get","u"]],9]],15,["+",6,["/",["sqrt",["get","u"]],3]]];
- m.addLayer({id:"dev",type:"circle",source:"dev",paint:{"circle-color":["match",["get","s"],0,c[0],1,c[1],2,c[2],3,c[3],c[4]],"circle-opacity":.85,"circle-stroke-color":css("--panel"),"circle-stroke-width":1,"circle-radius":rad}},"stn");
+ m.addLayer({id:"dev",type:"circle",source:"dev",paint:{"circle-color":["match",["get","s"],0,c[0],1,c[1],c[2]],"circle-opacity":.85,"circle-stroke-color":css("--panel"),"circle-stroke-width":1,"circle-radius":rad}},"stn");
  m.addLayer({id:"one",type:"circle",source:"one",paint:{"circle-color":"rgba(0,0,0,0)","circle-stroke-color":css("--text"),"circle-stroke-width":4,"circle-radius":["interpolate",["linear"],["zoom"],10,11,15,24]}});
  m.on("click",e=>{const f=m.queryRenderedFeatures([[e.point.x-5,e.point.y-5],[e.point.x+5,e.point.y+5]],{layers:["dev"]})[0];if(f)open(f.properties.i,true)});
  m.on("mousemove",e=>{m.getCanvas().style.cursor=m.queryRenderedFeatures(e.point,{layers:["dev"]}).length?"pointer":""});mapDraw();mapSel(sel!==null)}
@@ -112,7 +108,7 @@ $("#dst").onclick=e=>{const b=e.target.closest("button");if(!b)return;const s=+b
 const pickI=e=>{const b=e.target.closest("[data-i]");if(b)open(+b.dataset.i,true)};el.list.onclick=pickI;
 el.det.onclick=e=>{if(e.target.closest(".back")){const i=sel;close();el.list.querySelector(`[data-i="${i}"]`)?.focus()}const a=e.target.closest("[data-again]");if(a)open(+a.dataset.again)};
 $("#dmore").onclick=()=>{shown+=60;draw(true)};$("#dclear").onclick=()=>{history.replaceState(null,"",location.pathname);read();close();draw()};
-$("#dcsv").onclick=()=>{const q=v=>`"${String(v).replace(/"/g,'""')}"`,t=[["Address","Neighbourhood","Former municipality","Stage","Homes","Storeys","Type","Non-residential m2","Application received","City file","Longitude","Latitude"],...hit.map(i=>{const r=ROW[i],p=ll(r);return[r[0],r[R.hood],r[R.town],STAGE[r[3]],r[4],r[5]||"",TYPE[r[6]],r[7]||"",r[8],r[11],p[0].toFixed(5),p[1].toFixed(5)]})].map(r=>r.map(q).join(",")).join("\r\n");
+$("#dcsv").onclick=()=>{const q=v=>`"${String(v).replace(/"/g,'""')}"`,t=[["Address","Neighbourhood","Former municipality","City status","Homes","Storeys","Type","Non-residential m2","Application received","City file","Longitude","Latitude"],...hit.map(i=>{const r=ROW[i],p=ll(r);return[r[0],r[R.hood],r[R.town],STAGE[r[3]],r[4],r[5]||"",TYPE[r[6]],r[7]||"",r[8],r[11],p[0].toFixed(5),p[1].toFixed(5)]})].map(r=>r.map(q).join(",")).join("\r\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv"}));a.download="toronto-developments.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 load("data/dev.json").then(d=>{D=d;ROW=d.rows;ROW.forEach(r=>r.k=nz(r[0]+" "+r[R.hood]+" "+r[R.file]));
  $("#ds").insertAdjacentHTML("beforeend",[["Subway and LRT",0],["GO Transit",1],["Planned stops (approximate)",2]].map(([t,k])=>`<optgroup label="${t}">${d.stations.filter(s=>s[3]===k).map(s=>s[0]).sort((a,b)=>a.localeCompare(b)).map(n=>`<option>${esc(n)}</option>`).join("")}</optgroup>`).join(""));
