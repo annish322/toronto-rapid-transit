@@ -10,16 +10,26 @@ Run these in order:
 3. `python tools/context.py` rebuilds the extra census figures and the Major Transit Station Areas.
 4. `node tools/landmarks.mjs` refreshes landmarks and station photos (`tools/landmarks.json`, `tools/photos.json`) from Wikipedia and Wikimedia Commons. It is slow on purpose and can be stopped and restarted. Project photos in `tools/project-photos.json` are picked by hand.
    `node tools/bikes.mjs` recounts bike parking near stations from City open data. Architect credits in `tools/architects.json` are kept by hand, each with its source.
+   `node tools/stations.mjs` reads every station's page on ttc.ca and writes entrances, levels and platform notes to `tools/station-official.json`. `tools/station-photos.json` holds hand-picked photos: the first is used where `photos.json` has none, the rest make the gallery. `tools/station-profiles.mjs` holds the written profiles of the main interchanges, each with its sources, and `LIFTS` for elevators newer than the TTC's own page.
 5. Research data. Run these when the source changes; the build reads what they write.
    - `node tools/timetable.mjs <ttc.zip> <weekday> <go.zip> <weekday>` packs the TTC and GO timetables into `data/net.json`. `node tools/reach.test.mjs` then checks travel times against the commute table.
    - `node tools/access.mjs` works out how many residents are within 30 and 45 minutes of each neighbourhood, today and with each line being built (`tools/access.json`). Assumed speeds for new lines are `ASSUME` in `assets/reach.js`.
    - `node tools/profiles.mjs` reads the City's neighbourhood profiles for 2001 to 2021 (`tools/profiles.json`).
    - `node tools/permits.mjs` matches approved projects with active building permits (`tools/permits.json`). Run it after step 2.
-6. `node tools/build.mjs` generates every page in `stations/`, `neighbourhoods/`, `development/`, `infrastructure/`, `compare/`, `research/`, `guides/`, `stories/`, `updates/` and `partners/`, the sitemap, the search list, the map data, and the menus and homes figures in `index.html`.
+6. `node tools/build.mjs` generates every page in `stations/`, `neighbourhoods/`, `development/`, `infrastructure/`, `compare/`, `research/`, `guides/`, `stories/`, `updates/`, `partners/`, `business/` and `about/`, `404.html`, the sitemap, the search list, the map data, and the menus and homes figures in `index.html`.
+7. `node tools/check.mjs` checks the finished pages: totals that should agree, links, page titles and the sitemap. It changes nothing.
 
 GitHub runs step 6 itself each time `main` changes (`.github/workflows/static.yml`), so the published site is always built from the generators. The generated pages stored in this repository can be older than the ones on the site.
 
 Edit the generators, not the generated pages. When a file in `assets/` or `data/` changes, raise `VER` in `tools/build.mjs` so browsers fetch the new copy.
+
+Where things are written:
+
+- `tools/pages.mjs`: the station and neighbourhood directories, a page for each live project of 500 homes or more, Station Area Intelligence, sources and methods, `404.html`, and the figures on the home page (between `<!--at:…-->` marks in `index.html`). `ENQUIRY_POST` there is the form address that turns on `business/enquiry.html`.
+- `tools/about.html`: the text of the methods page.
+- `assets/score.js`: the measures, presets and scoring behind Station Area Intelligence, used by both the build and the browser.
+- `assets/directory.js`: search, filters and sorting on every directory.
+- `--s0` to `--s3` in `assets/site.css` and `index.html`: the colours for under review, approved, built and permit issued. Use them for every development map and list.
 
 `assets/motion.css` and `assets/motion.js` hold the motion shared by the home page and every generated page. All of it is off for visitors who ask for reduced motion.
 
@@ -42,4 +52,4 @@ Transit project status, dates and sources are written by hand in `tools/infra.mj
 3. Add an issue at the top of `ISSUES` in `tools/updates.mjs`. Every item needs a date and a source you have read. Leave out anything you could not confirm.
 4. Add the same milestones to `tools/infra.mjs`, raise `VER`, and build again. The page, the project links and the feed at `updates/feed.xml` are made from that list.
 
-Stories are written in `index.html` (`ARTS`) and published as pages in `stories/`. `embed.html` is the card other websites can show; `partners/` makes the code for it.
+Stories are listed in `tools/stories.mjs` and published as pages in `stories/`. `embed.html` is the card other websites can show; `partners/` makes the code for it.

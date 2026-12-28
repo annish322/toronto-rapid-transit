@@ -1,5 +1,5 @@
 // The search box in the header of every page: stations, neighbourhoods, landmarks, projects, developments and street addresses.
-import {load,esc,fmt,LINES} from "./map.js?v=20261225m";
+import {load,esc,fmt,LINES} from "./map.js?v=20261227a";
 const inp=document.querySelector("#hq"),ul=document.querySelector("#hq-l"),UP=new URL("../",import.meta.url),to=u=>new URL(u,UP).href,enc=encodeURIComponent;
 const nz=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f’'.]/g,"").replace(/[-–\s]+/g," ").trim();
 const OLD={"dundas":"TMU","eglinton west":"Cedarvale","downsview":"Sheppard West","vaughan metropolitan centre":"Vaughan MC","yonge and bloor":"Bloor-Yonge","yonge bloor":"Bloor-Yonge"},GR=["Stations","Neighbourhoods","Landmarks","Transit projects","Developments","Guides and research tools"];
@@ -7,7 +7,7 @@ let D=null,go=[],ai=-1,tok=0;
 // data/search.json row: [group, name, address on this site, small print, size used to rank, extra]
 const data=()=>load("data/search.json").then(a=>D=D||a.map(r=>({g:r[0],n:r[1],u:r[2],t:r[3],w:r[4]||0,x:r[5],k:nz(r[1])})));
 const score=(o,q,qs)=>o.k===q||o.g===0&&o.k===qs?0:o.k.startsWith(q)||o.g===0&&o.k.startsWith(qs)?1:o.k.split(" ").some(w=>w.startsWith(q))||o.k.includes(" "+q)?2:q.length>2&&o.k.includes(q)?3:9;
-const bul=k=>`<i style="display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;margin-right:4px;font:600 .8em/1 var(--disp);background:${LINES[k]};color:${k==="1"||k==="5"?"#141414":"#fff"}">${k}</i>`;
+const bul=k=>`<i style="display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;margin-right:4px;font:600 .8em/1 var(--disp);background:color-mix(in srgb,${LINES[k]} 86%,#000);color:${k==="1"||k==="5"?"#141414":"#fff"}">${k}</i>`;
 const row=(h,s,u,sub)=>{const i=go.push(u)-1;return`<li role="option" id="hq-${i}" data-i="${i}"${sub?' class="in"':""} aria-selected="${i===ai}"><span>${h}</span>${s?`<small>${s}</small>`:""}</li>`},head=t=>`<li class="gh" role="presentation">${t}</li>`;
 const close=()=>{ul.hidden=true;inp.setAttribute("aria-expanded","false");inp.removeAttribute("aria-activedescendant");ai=-1};
 const mark=()=>{ul.querySelectorAll("[data-i]").forEach(l=>{const on=+l.dataset.i===ai;l.setAttribute("aria-selected",on);if(on)l.scrollIntoView({block:"nearest"})});if(ai>=0)inp.setAttribute("aria-activedescendant","hq-"+ai)};
