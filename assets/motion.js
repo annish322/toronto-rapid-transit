@@ -13,3 +13,11 @@ if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserve
  // photos further down the page fade in when they arrive. Aerial map tiles and the home page's own cards are left alone
  document.addEventListener("load",e=>{const i=e.target;if(i.tagName==="IMG"&&i.loading==="lazy"&&!i.closest(".aer,.xm,.maplibregl-map"))i.animate({opacity:[0,1]},{duration:350,easing:"ease-out"})},true);
 }
+// A table that is wider than the screen can be reached and scrolled with the keyboard.
+{const fit=()=>document.querySelectorAll(".wide").forEach(e=>{const o=e.scrollWidth>e.clientWidth+1&&e.clientWidth>0;if(e.dataset.fit===undefined&&e.hasAttribute("tabindex"))return;
+ if(!o){if(e.dataset.fit){["tabindex","role","aria-label"].forEach(a=>e.removeAttribute(a));e.dataset.fit=""}return}
+ let h=e.querySelector("caption")?.textContent.trim(),p=e;while(!h&&p&&p!==document.body){let s=p;while((s=s.previousElementSibling))if(/^H[1-4]$/.test(s.tagName)){h=s.textContent.trim();break}p=p.parentElement}
+ e.tabIndex=0;e.setAttribute("role","region");e.setAttribute("aria-label",(h||"Table")+", scrolls sideways");e.dataset.fit="1"});
+ let t;const later=()=>{clearTimeout(t);t=setTimeout(fit,120)};fit();addEventListener("resize",later);addEventListener("hashchange",later);new MutationObserver(later).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]})}
+// Escape closes the phone menu from anywhere inside it and puts focus back on its button.
+document.addEventListener("keydown",e=>{const b=document.querySelector("#nb");if(e.key==="Escape"&&b?.getAttribute("aria-expanded")==="true"&&(b===document.activeElement||document.querySelector("#nav")?.contains(document.activeElement))){b.click();b.focus()}});

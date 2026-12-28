@@ -1,6 +1,6 @@
 // The network map at #explore: seven layers that switch on and off on their own, a legend, and one panel for whatever is selected.
-import {makeMap,load,box,calm,css,dark,esc,fmt,FC,FT,LINES} from "./map.js?v=20261225m";
-import * as P from "./panel.js?v=20261225m";
+import {makeMap,load,box,calm,css,dark,esc,fmt,FC,FT,LINES} from "./map.js?v=20261227a";
+import * as P from "./panel.js?v=20261227a";
 const GOC={"Lakeshore West":"#98002e","Lakeshore East":"#ee3124","Kitchener":"#00853e","Barrie":"#1e5ba8","Milton":"#e06a00","Richmond Hill":"#0099c7","Stouffville":"#8a5a2b"},GO=()=>dark.matches?"#63b98c":"#2f7a55",BUS=()=>dark.matches?"#7d9fcf":"#3f6ea6",DEV="#7a5cff";
 // [key, name, what the swatch looks like, on at the start]
 const LAY=[["sub","TTC subway","Lines 1, 2 and 4",1],["lrt","TTC light rail","Lines 5 and 6",1],["sc","TTC streetcar","10 routes",1],["bus","TTC bus","174 routes",0],["go","GO Transit","7 lines and UP Express",1],["fut","Future transit","Being built or proposed",0],["dev","Major developments","300 homes or more",0]];
@@ -31,7 +31,7 @@ export async function mount(host,api){
  line("fut-b","fut",null,pan,w(4,9,18));line("fut-build","fut",["==",["get","s"],"build"],["get","c"],w(2.4,5.5,12),{"line-dasharray":[2.2,.7]});line("fut-plan","fut",["!=",["get","s"],"build"],["get","c"],w(2,4.5,9),{"line-dasharray":[.7,1]});
  line("ttc-lrt","rail",isL,["get","c"],w(2.4,6,14));line("ttc-sub","rail",["!",isL],["get","c"],w(2.4,6,14));
  line("trip","trip",null,txt,w(5,11,20),{"line-opacity":.9});line("trip2","trip",null,["get","c"],w(2.4,6,12));
- map.addLayer({id:"dev",type:"circle",source:"dev",layout:{"circle-sort-key":["get","i"]},paint:{"circle-color":["case",["==",["get","s"],1],DEV,pan],"circle-opacity":.8,"circle-stroke-color":["case",["==",["get","s"],1],"#fff",DEV],"circle-stroke-width":["case",["==",["get","s"],1],1,2.2],"circle-radius":["interpolate",["linear"],["zoom"],9.5,["/",["sqrt",["get","u"]],9],15,["/",["sqrt",["get","u"]],2]]}});
+ map.addLayer({id:"dev",type:"circle",source:"dev",layout:{"circle-sort-key":["get","i"]},paint:{"circle-color":["case",["==",["get","s"],1],css("--s1"),pan],"circle-opacity":.8,"circle-stroke-color":["case",["==",["get","s"],1],"#fff",css("--s0")],"circle-stroke-width":["case",["==",["get","s"],1],1,2.2],"circle-radius":["interpolate",["linear"],["zoom"],9.5,["/",["sqrt",["get","u"]],9],15,["/",["sqrt",["get","u"]],2]]}});
 dot("futs","futs",null,{"circle-stroke-width":w(1,2.4,4)},9.6);
  {const c=document.createElement("canvas");c.width=c.height=36;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(2,2,32,32);g.fillStyle=GO();g.fillRect(6,6,24,24);map.addImage("gosq",g.getImageData(0,0,36,36),{pixelRatio:2})}
  map.addLayer({id:"gos",type:"symbol",source:"gos",layout:{"icon-image":"gosq","icon-allow-overlap":true,"icon-size":["interpolate",["linear"],["zoom"],9,.42,13,.85,16,1.3]}});
