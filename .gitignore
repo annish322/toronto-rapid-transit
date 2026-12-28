@@ -1,1 +1,4 @@
 tools/.cache/
+tools/city3d/out/
+tools/city3d/b1/
+tools/city3d/node_modules/
