@@ -37,6 +37,10 @@ Where things are written:
 
 Transit project status, dates and sources are written by hand in `tools/infra.mjs`. Change a status only with a source, and update `CHECKED` when you re-read them.
 
+## The 3D city
+
+`city/` holds the buildings of the 3D explorer, made once a year from the City's 3D Massing model. [tools/city3d/README.md](tools/city3d/README.md) explains the source and its limits, the audit behind the December 2026 rebuild, the file format, measurements and how to rebuild it.
+
 ## Neighbourhood research
 
 `tools/research.mjs` makes the research front page, travel-time map, then and now, timeline, field guides, and the scorecard, charts and gallery on every neighbourhood page.
