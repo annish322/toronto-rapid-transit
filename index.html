@@ -513,7 +513,7 @@ select:hover,.sw input:hover{border-color:var(--text)}
 @media(max-width:1000px){.hi .h-in,.hbz .h-in{grid-template-columns:minmax(0,1fr)}.hfu{grid-template-columns:1fr 1fr}.home .qs{grid-template-columns:1fr 1fr}.hre{grid-template-columns:1fr 1fr}.hup{grid-column:1/-1}.hto{grid-template-columns:1fr 1fr}.ct-in{min-height:0}.ct-p{max-height:none}}
 @media(max-width:620px){.hi .h-in{padding-block:22px 20px}.hst{grid-template-columns:1fr 1fr;gap:10px 18px}.home .qs,.hfu,.hre{grid-template-columns:minmax(0,1fr)}.hdv li{grid-template-columns:minmax(0,1fr) auto}.hdv .br{grid-column:1/-1;grid-row:2;height:8px}.hv{text-align:right}}
 </style>
-<link rel="stylesheet" href="assets/motion.css?v=20261231b">
+<link rel="stylesheet" href="assets/motion.css?v=20261231e">
 </head>
 <body>
 <a class="skip" href="#v-home" onclick="event.preventDefault();const m=document.querySelector('main:not([hidden])');m.tabIndex=-1;m.focus()">Skip to content</a>
@@ -624,7 +624,7 @@ select:hover,.sw input:hover{border-color:var(--text)}
 </div><div class="fl"><span>© 2026 Toronto Rapid Transit Explorer. Station photos belong to their photographers and are credited where shown.</span><span>Map traced from the City of Toronto network map. GO schedule data: Metrolinx, Open Government Licence – Ontario.</span><span style="flex:1 1 100%">Data used in this product or service is provided with the permission of Metrolinx. Metrolinx makes no representations or warranties of any kind, express or implied, with respect to the Data and assumes no responsibility for the accuracy or currency of the data used in this product or service.</span></div></div></footer>
 
 <script>
-const AVER="20261231b";const PACK=location.protocol==="file:"?"https://annish322.github.io/toronto-rapid-transit/":document.baseURI;
+const AVER="20261231e";const PACK=location.protocol==="file:"?"https://annish322.github.io/toronto-rapid-transit/":document.baseURI;
 const $=s=>document.querySelector(s);
 const LD={
 1:{n:"Line 1 Yonge–University",c:"var(--l1)",
@@ -1709,7 +1709,8 @@ function building(f){stopTour();
  const t=++bTok;if(!FPS&&!f.asked){f.asked=1;info().then(I=>I.footprints(PACK,AVER)).then(F=>{FPS=F}).catch(()=>{}).then(()=>{if(t===bTok)building(f)});return}
  const at=f.inner||f.ll,own=FPS&&CIM&&CIM.stationAt(FPS,at,f.spread);if(own&&(AREA[own]||X3?.st[own])){(AREA[own]?station:goSt)(own,false);return}clearSel();const li=X3?X3.lm.findIndex(l=>f.has([l[1],l[2]])):-1;if(li>=0){landmark(li,false);return}
  const h=f.h,c=f.ll;pickAt(at);picked("point/"+at[1].toFixed(5)+","+at[0].toFixed(5),"this building",c);const s=SEL,q=hoodAt(c),n=near(c),still=()=>SEL===s;if(!q){outBuilding(f,h,c,s);return}
- setCard(`<p class="kd">Building${q?` in <a href="neighbourhoods/${slugA(q.n)}.html">${esc(q.n)}</a>`:""}</p><h2 id="bh">Building, ${fmt(h)} metres tall</h2><dl class="kv"><div><dt>Height</dt><dd>${fmt(h)} m</dd></div><div><dt>Zoned for</dt><dd class="sm" id="bz">Checking…</dd></div></dl><div id="bx"></div><p id="bw">The nearest station is <a href="${hrefSt(n.a.n)}">${esc(n.a.n)}</a>, about ${fmt(Math.round(n.m/10)*10)} m away in a straight line.</p><p class="xa"><a class="b2 pri" href="#area/${c[1].toFixed(5)},${c[0].toFixed(5)}/Selected%20building">Explore on foot from here</a></p><p class="nt" id="bn">Height of its highest point above the ground, from the City of Toronto’s 2026 3D model.</p>`,1);
+ setCard(`<p class="kd">Building${q?` in <a href="neighbourhoods/${slugA(q.n)}.html">${esc(q.n)}</a>`:""}</p><h2 id="bh">Building, ${fmt(h)} metres tall</h2><dl class="kv"><div><dt>Height</dt><dd>${fmt(h)} m</dd></div><div><dt>Zoned for</dt><dd class="sm" id="bz">Checking…</dd></div></dl><div id="bx"></div><div id="bf"></div><p id="bw">The nearest station is <a href="${hrefSt(n.a.n)}">${esc(n.a.n)}</a>, about ${fmt(Math.round(n.m/10)*10)} m away in a straight line.</p><p class="xa"><a class="b2 pri" href="#area/${c[1].toFixed(5)},${c[0].toFixed(5)}/Selected%20building">Explore on foot from here</a></p><p class="nt" id="bn">Height of its highest point above the ground, from the City of Toronto’s 2026 3D model.</p>`,1);
+ info().then(I=>{if(still())$q("#bf").innerHTML=I.facts(f)}).catch(()=>{});
  info().then(I=>I.lookup(c,f.has)).then(d=>{if(!still())return;const nm=d.place||(d.address&&(d.exact?d.address:"Near "+d.address));if(nm){$q("#bh").textContent=nm;SEL.n=nm}
    $q("#bz").innerHTML=d.zone?esc(d.zone):"Not in the city-wide zoning by-law";const x=[d.place&&d.address?`<p>${esc(d.address)}</p>`:"",d.use?`<p><b>Use on the City’s address record:</b> ${esc(d.use)}</p>`:"",d.heritage?`<p><b>Heritage register:</b> ${esc(d.heritage.s)}${d.heritage.d?`. ${esc(d.heritage.d.slice(0,180))}`:""}</p>`:""].join("");$q("#bx").innerHTML=x;
    $q("#bn").textContent=`Height: City of Toronto 3D model, 2026. Address${d.heritage?", heritage status":""} and zoning: City of Toronto map service${d.code?`, zone ${d.code}`:""}. Zoning is what the rules allow, not what is inside. Number of storeys${d.use?" is":" and current use are"} not published for this building.`}).catch(()=>{if(still())$q("#bz").textContent="Could not load"});
@@ -1720,7 +1721,8 @@ function building(f){stopTour();
 let CIM=null;
 // a building outside Toronto: the City's address, zoning, project and walking records stop at the boundary, so the card says what is known and what is not
 function outBuilding(f,h,c,s){const st=Object.entries(X3?X3.st:AREA).map(([n,a])=>({n,m:metres(a.ll,c)})).sort((a,b)=>a.m-b.m)[0],nm=st.n==="Vaughan MC"?"Vaughan Metropolitan Centre":st.n;
- setCard(`<p class="kd" id="bm">Building outside Toronto</p><h2 id="bh">Building, ${fmt(h)} metres tall</h2><dl class="kv"><div><dt>Height</dt><dd>${fmt(h)} m</dd></div></dl><p>The nearest station is <button type="button" class="tx" data-stn="${esc(st.n)}">${esc(nm)}</button>, about ${st.m<9950?fmt(Math.round(st.m/10)*10)+" m":fmt(Math.round(st.m/1000))+" km"} away in a straight line.</p><p class="nt" id="bn"></p><p class="nt">Address, zoning, proposed projects and walking times come from City of Toronto records, so they are not available here.</p>`,1);
+ setCard(`<p class="kd" id="bm">Building outside Toronto</p><h2 id="bh">Building, ${fmt(h)} metres tall</h2><dl class="kv"><div><dt>Height</dt><dd>${fmt(h)} m</dd></div></dl><div id="bf"></div><p>The nearest station is <button type="button" class="tx" data-stn="${esc(st.n)}">${esc(nm)}</button>, about ${st.m<9950?fmt(Math.round(st.m/10)*10)+" m":fmt(Math.round(st.m/1000))+" km"} away in a straight line.</p><p class="nt" id="bn"></p><p class="nt">Address, zoning, proposed projects and walking times come from City of Toronto records, so they are not available here.</p>`,1);
+ info().then(I=>{if(SEL===s)$q("#bf").innerHTML=I.facts(f)}).catch(()=>{});
  info().then(I=>I.around(PACK,AVER).then(A=>{if(SEL!==s)return;const o=I.outside(A,c,h);if(o.m)$q("#bm").textContent="Building in "+o.m;$q("#bn").textContent=o.by;if(o.est){const d=$q("#bh").nextElementSibling.querySelector("dt");d.textContent="Height, not measured"}})).catch(()=>{if(SEL===s)$q("#bn").textContent="The source of this height could not load."})}
 const MS={den:["People per km²",h=>fmt(h.den)],inc:["Median household income, 2020",h=>money(h.inc)],rent:["Renter households",h=>h.rent+"%"],tr:["Commute by transit",h=>h.tr+"%"]};const MT3={...MS,bmax:["Tallest structure",h=>fmt(h.bmax)+" m"]};
 Object.assign(MT3,{gr:["Change in residents, 2016 to 2021",h=>(h.gr>0?"+":"")+h.gr+"%"],hp:["Homes under review or approved",h=>fmt(h.hp)],tw:["Homes in buildings of 5 or more storeys",h=>h.tw+"%"],nt:["Streets within a 10-minute walk of a subway or LRT stop",h=>h.nt+"%"],r45:["Residents within 45 minutes by transit",h=>fmt(h.r45)],sp:["Shops and places to eat on the map",h=>fmt(h.sp)],o61:["Homes built before 1961",h=>h.o61+"%"],n11:["Homes built from 2011 to 2021",h=>h.n11+"%"]});
@@ -2056,8 +2058,8 @@ if(window.Lenis&&matchMedia("(pointer:fine) and (prefers-reduced-motion:no-prefe
  const l=new Lenis({lerp:.1,autoRaf:true,allowNestedScroll:true,prevent:e=>e.matches("#cmap,#amap,#mw,#nx"),virtualScroll:({event})=>!event.metaKey});
  addEventListener("hashchange",()=>l.scrollTo(scrollY,{immediate:true,force:true}),true)} // stop a glide before the next page opens
 </script>
-<script type="module" src="assets/search.js?v=20261231b"></script>
-<script type="module" src="assets/motion.js?v=20261231b"></script>
+<script type="module" src="assets/search.js?v=20261231e"></script>
+<script type="module" src="assets/motion.js?v=20261231e"></script>
 <script type="module">
 // The network map: assets/network.js draws it, assets/panel.js fills the panel, and the older station text stays one tap away
 const $=s=>document.querySelector(s),ex=$("#v-explore"),el=$("#stn"),load=f=>import("./assets/"+f+".js?v="+AVER);let N=null,P=null,D=null,going=null;

@@ -30,6 +30,15 @@ export function outside(A, ll, h) {
   return { m, est, by: est ? "Estimated from the height or number of storeys mapped in OpenStreetMap. The building is newer than the survey of this area, so its height has not been measured and its shape is simplified." : m === "Mississauga" ? "Height of its highest point above the ground, from the City of Mississauga’s 3D model, updated from laser surveys of 2021 and 2024." : "Height of its highest point above the ground, measured from the air by laser" + (s ? `, ${s.length > 1 ? `${s[0]} to ${s[1]}` : s[0]}` : "") + ". Natural Resources Canada, CanElevation." };
 }
 
+// ---- what the city files say about a building: use, year and how its walls were drawn, each with its source ----
+// The order of the names is fixed by tools/city3d/arch/4-classify.mjs
+const USE = ["", "House", "Semi-detached house", "Townhouse or row house", "Apartments or condominiums", "Offices", "Shops or services", "Industrial", "Institution or public building", "Place of worship", "Hotel", "Mixed use", "Parking", "Other"];
+const BY = ["", "OpenStreetMap", "City of Toronto building permits", "City of Toronto apartment building registry", "City of Mississauga"], YBY = { 2: "City of Toronto apartment building registry", 3: "City of Mississauga", 4: "OpenStreetMap", 5: "Wikidata" };
+export function facts(f) {
+  const use = f.useBy > 0 && f.useBy < 5 && f.use < 13 && USE[f.use], rows = [use && [f.use < 3 ? "Type" : "Use", use, BY[f.useBy]], f.year && (f.yearBy === 1 ? ["New-building permit at this address", f.year, "City of Toronto building permits"] : YBY[f.yearBy] && ["Built", f.year, YBY[f.yearBy]])].filter(Boolean);
+  return `${rows.map(r => `<p><b>${r[0]}:</b> ${r[1]} <small>(${r[2]})</small></p>`).join("")}<p class="nt">${["The shape is measured, but no record of this building’s materials was found. Its colours and windows are a general look for its likely use, size and age.", "Wall material from OpenStreetMap. The window pattern is generalized.", "Wall colour from OpenStreetMap. The window pattern is generalized.", "Materials and window pattern follow a photograph of this building, simplified."][f.look]}</p>`;
+}
+
 // ---- address, zoning and heritage, asked of the City's own map service when a building is chosen ----
 // The point is sent to the City of Toronto and nowhere else. Zoning is what the rules allow, not what is inside today
 export const ZONE = { 0: "Residential", 1: "Parks and open space", 2: "Utility and transportation", 4: "Employment", 5: "Institutional", 6: "Commercial, residential and employment", 101: "Residential apartment", 201: "Commercial", 202: "Commercial and residential" };

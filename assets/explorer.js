@@ -1,6 +1,6 @@
 // Extras for the walking explorer, loaded after the first figures are on screen: more kinds of places, residents,
 // gaps and barriers, and a comparison of two starting points. data/venues.json comes from tools/venues.mjs.
-import * as B from "./blocks.js?v=20261231b";
+import * as B from "./blocks.js?v=20261231e";
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"),fmt=n=>Math.round(n).toLocaleString("en-CA"),mins=m=>Math.max(1,Math.ceil(m/80)),far=m=>m<950?Math.round(m/50)*50+" m":(m/1000).toFixed(1)+" km";
 let V=null;const venues=(base,v)=>V||(V=fetch(new URL("data/venues.json?v="+v,base)).then(r=>{if(!r.ok)throw Error("venues "+r.status);return r.json()}).catch(e=>{V=null;throw e}));
 export async function more(g,c,base,v){const[E,P]=await Promise.all([venues(base,v),B.load(base,v)]),{W,N,D}=g,{d,o}=c.d.raw,c0=W.grid(...c.ll),places=[];
