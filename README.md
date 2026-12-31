@@ -42,7 +42,7 @@ Transit project status, dates and sources are written by hand in `tools/infra.mj
 
 ## The 3D city
 
-`city/` holds the buildings of the 3D explorer, made once a year from the City's 3D Massing model. [tools/city3d/README.md](tools/city3d/README.md) explains the source and its limits, the audit behind the December 2026 rebuild, the file format, measurements and how to rebuild it.
+`city/` holds the buildings, trees, ground cover and water of the 3D explorer, made from the City's 3D Massing model and four other City datasets. [tools/city3d/README.md](tools/city3d/README.md) explains the source and its limits, the audit behind the December 2026 rebuild, the file format, measurements and how to rebuild it.
 
 ## History, tours, vehicles, glossary and articles
 

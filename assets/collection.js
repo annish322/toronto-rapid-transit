@@ -1,6 +1,6 @@
 // The saved list and shared collections in discover/saved.html. A shared link holds page addresses only; names come from this site's own search list.
-import {load,esc} from "./map.js?v=20261229a";
-import {read,write} from "./saved.js?v=20261229a";
+import {load,esc} from "./map.js?v=20261230a";
+import {read,write} from "./saved.js?v=20261230a";
 const out=document.querySelector("#sout"),UP=new URL("../",import.meta.url).href,G=["Station","Neighbourhood","Landmark","Transit project","Development","Guide"];let N=new Map(),msg="";
 const kind=u=>({stations:"Station",neighbourhoods:"Neighbourhood",development:"Development",infrastructure:"Transit project",guides:"Field guide",tours:"Guided tour",history:"Unbuilt plan",research:"Article"})[u.split("/")[0]]||"Page";
 const li=(x,own)=>`<li><a href="${UP}${esc(x.u)}">${esc(x.n)}</a><small>${kind(x.u)}</small>${own?`<button type="button" class="lk" data-x="${esc(x.u)}" aria-label="Remove ${esc(x.n)}">Remove</button>`:""}</li>`;
