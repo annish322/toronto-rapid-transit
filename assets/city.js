@@ -2,7 +2,8 @@
 // Buildings come in three levels of detail that dissolve into each other: a = tall and large buildings, always in memory;
 // b = every building, plain; c = every building with its roof. city-land.js draws ground, trees and water. The map keeps
 // the streets, transit and labels.
-import { land, HAZE } from "./city-land.js?v=20261230a";
+import { land, HAZE } from "./city-land.js?v=20261231a";
+import { marker } from "./city-mark.js?v=20261231a";
 const C = 40075016.685578488, K = Math.cos(43.7 * Math.PI / 180), MM = 1 / (C * K); // one metre in the map's 0..1 square
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const mX = lng => lng / 360 + 0.5, mY = lat => 0.5 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / (2 * Math.PI);
@@ -21,7 +22,7 @@ uniform mat4 m,sm;uniform vec3 off;out vec3 w,q;out vec4 sc;flat out vec3 b;flat
 void main(){q=p*.1;uw=f*.1;w=q+off;b=vec3(h*.1,k);bid=id;sc=sm*vec4(w,1.);gl_Position=m*vec4(p,1.);}`;
 const FS = `#version 300 es
 precision highp float;precision highp sampler2DShadow;in vec3 w,q;in vec4 sc;in vec2 uw;flat in vec3 b;flat in float bid;out vec4 o;
-uniform vec3 eye,sunC,sky,gnd,glassC;uniform float al,lit,gain,shOn,sel,near,texel;uniform vec2 fade;uniform float rim;uniform sampler2DShadow sh;
+uniform vec3 eye,sunC,sky,gnd,glassC;uniform float al,lit,gain,shOn,near,texel,tint;uniform vec4 sel;uniform vec2 fade;uniform float rim;uniform sampler2DShadow sh;
 ${HAZE}
 float hs(vec2 x){return fract(sin(dot(x,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+1.),f.x),f.y);}
@@ -109,8 +110,11 @@ void main(){
  // a soft shoulder, so sunlit pale walls keep their colour
  L=mix(L,(L*(1.+L*.18))/(1.+L*.3),.85)*1.06;
  if(lit>0.&&!roof&&win>0.){float on=step(1.-(gl>.5?.36:.3),hs(cell*1.7+s*37.)),far=smoothstep(.3,1.1,max(fwidth(q.z)/3.3,.0));on=mix(on,.32,far);L+=win*on*lit*mix(vec3(.98,.72,.38),vec3(.86,.88,.86),step(.7,hs(cell+3.1)))*(gl>.5?.62:.78)*mix(1.,2.1,far);}
- if(sel>=0.&&abs(bid-sel)<.5)L=mix(L,vec3(.85,.14,.1)*(.45+.75*dl*S+.3*n.z),.78);
+ // one colour for each range of heights, when the height layer is on. The steps are in HEIGHTS below
+ if(tint>0.){vec3 t=H<10.?vec3(.86,.85,.82):H<25.?vec3(.93,.80,.55):H<50.?vec3(.93,.62,.36):H<100.?vec3(.82,.36,.32):H<200.?vec3(.55,.20,.42):vec3(.27,.13,.42);L=mix(L,t*(.5+.55*dl*S+.12*n.z)*mix(1.,.55,lit),.86);}
+ if(any(lessThan(abs(vec4(bid)-sel),vec4(.5))))L=mix(L,vec3(.85,.14,.1)*(.45+.75*dl*S+.3*n.z),.78);
  o=vec4(mix(L*gain,air(v),mist(d))*al,al);}`;
+export const HEIGHTS = [["Under 10 m", "#dbd9d1"], ["10 to 25 m", "#edcc8c"], ["25 to 50 m", "#ed9e5c"], ["50 to 100 m", "#d15c52"], ["100 to 200 m", "#8c336b"], ["200 m or more", "#45216b"]];
 const DVS = `#version 300 es
 precision highp float;layout(location=0) in vec3 p;uniform mat4 m;void main(){gl_Position=m*vec4(p,1.);}`;
 const DFS = `#version 300 es
@@ -131,7 +135,7 @@ precision highp float;flat in float i;uniform float t;out vec4 o;void main(){o=v
 const mul = (a, b) => { const o = new Float64Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
 
 export function city(map, base, { phone = false, version = "", air = "day", index = null } = {}) {
-  let G = null, gl, P = {}, dead = false, A = AIR[air], minZ = 0, al = 1, q = phone ? 1 : 2, why = "";
+  let G = null, gl, P = {}, dead = false, A = AIR[air], minZ = 0, al = 1, tint = 0, K_ = null, mk = null, q = phone ? 1 : 2, why = "";
   const at = f => new URL("city/" + f + "?v=" + version, base).href;
   const worker = new Worker(new URL("assets/city-worker.js?v=" + version, base)); let rid = 0; const ask = new Map();
   const N = new Map(), hasB = new Map(), hasC = new Set(), ready = [], fails = new Map(); let box = null, reach = 0, topReady = false, ahead = null, sel = null, selV = 0, bytes = 0, frame = 0, shadow = null, listeners = [], stats = {};
@@ -151,7 +155,7 @@ export function city(map, base, { phone = false, version = "", air = "day", inde
     const vao = gl.createVertexArray(), vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, t.vb, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, t.ib, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.SHORT, false, 16, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.UNSIGNED_SHORT, false, 16, 6); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.UNSIGNED_SHORT, false, 16, 8); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.UNSIGNED_BYTE, false, 16, 10); gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 2, gl.UNSIGNED_SHORT, false, 16, 12); gl.bindVertexArray(null);
     const s = 1 / 2 ** t.z, size = t.vb.byteLength + t.ib.byteLength, n = { key, l: key[0], z: t.z, x: t.x, y: t.y, cx: (t.x + 0.5) * s, cy: (t.y + 0.5) * s, vao, vb, ib, size, parts: t.parts.map(p => ({ ...p, f: 0, to: 0 })), used: frame, no: ++upload.n,
-      V: new Int16Array(t.vb), I: new Uint32Array(t.ib), at: new Uint32Array(t.at), box: new Int16Array(t.box), H: new Uint16Array(t.H), sel: -1, sv: -1, h: Math.max(...t.parts.map(p => p.h), 1) };
+      V: new Int16Array(t.vb), I: new Uint32Array(t.ib), at: new Uint32Array(t.at), box: new Int16Array(t.box), H: new Uint16Array(t.H), sel: [-9, -9, -9, -9], sv: -1, h: Math.max(...t.parts.map(p => p.h), 1) };
     N.set(key, n); bytes += size; if (n.l === "a") topReady = true; return n;
   }
   upload.n = 0;
@@ -244,7 +248,7 @@ export function city(map, base, { phone = false, version = "", air = "day", inde
 
   const layer = {
     id: "city", type: "custom", renderingMode: "3d",
-    onAdd(_, g) { gl = g; P = { c: prog(VS, FS), f: prog(VS, FS.replace("\n", "\n#define CUT\n")), l: prog(VS, FS.replace("\n", "\n#define CUT\n#define LOW\n")), n: prog(VS, FS.replace("\n", "\n#define LOW\n")), d: prog(DVS, DFS), g: prog(GVS, GFS), p: prog(PVS, PFS) }; const v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null); P.quad = v; G = land(gl, prog, mul, v);
+    onAdd(_, g) { gl = g; P = { c: prog(VS, FS), f: prog(VS, FS.replace("\n", "\n#define CUT\n")), l: prog(VS, FS.replace("\n", "\n#define CUT\n#define LOW\n")), n: prog(VS, FS.replace("\n", "\n#define LOW\n")), d: prog(DVS, DFS), g: prog(GVS, GFS), p: prog(PVS, PFS) }; const v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null); P.quad = v; G = land(gl, prog, mul, v); K_ = marker(gl, prog); if (mk) stand();
       timer = gl.getExtension("EXT_disjoint_timer_query_webgl2");
       // built-in and software graphics start lighter; pace() raises them if they cope
       const x = gl.getExtension("WEBGL_debug_renderer_info"), card = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : ""; if (/swiftshader|llvmpipe|basic render/i.test(card)) q = 0; else if (/intel(?!.*arc)|mali|adreno|powervr|videocore/i.test(card)) q = 1; },
@@ -252,7 +256,7 @@ export function city(map, base, { phone = false, version = "", air = "day", inde
     prerender(_, args) {
       const t = performance.now(), dt = Math.min(100, t - last); pace(t - last); last = t; frame++; stats.calls = stats.tris = stats.trees = 0; look(args); tick = dt / 1000;
       let room = 5e6, came = false; while (ready.length && room > 0) { const [k, d] = ready.shift(); came = true; if (d.as) { const id = k.slice(2); if (!(d.as === "ground" ? G.G : G.T).has(id)) G.add(id, d, k === "g" ? box : null); room -= (d.px || d.vb).byteLength; continue; } if (N.has(k)) continue; upload(k, d).fresh = true; room -= d.vb.byteLength + d.ib.byteLength; }
-      const m = choose(dt / 1000); shadows(); stats.calls0 = stats.calls; stats.tris0 = stats.tris; stats.calls = stats.tris = 0; if (m || ready.length) map.triggerRepaint(); if (came || m !== layer.m) say(); layer.m = m;
+      const m = choose(dt / 1000); shadows(); stats.calls0 = stats.calls; stats.tris0 = stats.tris; stats.calls = stats.tris = 0; if (m || ready.length) map.triggerRepaint(); if (came && mk) stand(); if (came || m !== layer.m) say(); layer.m = m;
     },
     render(_, args) { if (view && view.z >= minZ) timed(() => layer.paint(args)); },
     paint(args) {
@@ -264,17 +268,37 @@ export function city(map, base, { phone = false, version = "", air = "day", inde
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, on ? s.tx : null); gl.bindSampler?.(0, null); gl.useProgram(P.g.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); const u = P.g.u; air(u); gl.uniform3fv(u.dark, A.dark || [0.03, 0.04, 0.07]); gl.uniformMatrix4fv(u.m, false, Float32Array.from(view.near)); gl.uniformMatrix4fv(u.sm, false, S || new Float32Array(16)); gl.uniform4f(u.r, 0, 0, Math.min(60000, view.D * 30), 0); gl.uniform1f(u.a, A.shade * on * al); gl.uniform1f(u.texel, on ? s.texel : 0); gl.uniform1i(u.sh, 0); gl.bindVertexArray(P.quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
       if (al < 1) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } else gl.disable(gl.BLEND); gl.depthMask(true); if (!on) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s ? s.tx : null); }
-      const use = p => { const u = p.u; gl.useProgram(p.p); gl.uniform1f(u.al, al); air(u); for (const k of ["sunC", "sky", "gnd"]) gl.uniform3fv(u[k], A[k]); gl.uniform3fv(u.glassC, A.glass); gl.uniform1f(u.lit, A.lit); gl.uniform1f(u.gain, A.gain); gl.uniform1f(u.shOn, on); gl.uniform1f(u.texel, on ? s.texel : 0); gl.uniform1i(u.sh, 0); gl.uniformMatrix4fv(u.sm, false, S || new Float32Array(16)); return u; };
+      const use = p => { const u = p.u; gl.useProgram(p.p); gl.uniform1f(u.al, al); air(u); for (const k of ["sunC", "sky", "gnd"]) gl.uniform3fv(u[k], A[k]); gl.uniform3fv(u.glassC, A.glass); gl.uniform1f(u.lit, A.lit); gl.uniform1f(u.gain, A.gain); gl.uniform1f(u.tint, tint); gl.uniform1f(u.shOn, on); gl.uniform1f(u.texel, on ? s.texel : 0); gl.uniform1i(u.sh, 0); gl.uniformMatrix4fv(u.sm, false, S || new Float32Array(16)); return u; };
       const list = [...N.values()].filter(n => n.live).map(n => { const o = offs(n); return [Math.hypot(o[0] - view.eye[0], o[1] - view.eye[1]), n, o]; }).sort((a, b) => a[0] - b[0]);
       // whole tiles first, nearest first, so the card can skip what they hide. Only tiles that are fading pay for cutting pixels
       const cut = ([d, n]) => n.parts.some(p => p.f > 0 && p.f < 1) || (n.l === "b" && Math.hypot(d + RB * 1.5, view.eye[2]) > view.rim * 0.6);
       for (const c of [false, true]) { const some = list.filter(l => cut(l) === c); if (!some.length) continue; const u = use(q ? c ? P.f : P.c : c ? P.l : P.n);
       for (const [, n, o] of some) { gl.uniformMatrix4fv(u.m, false, Float32Array.from(mul(view.M, [MM / 10, 0, 0, 0, 0, -MM / 10, 0, 0, 0, 0, MM / 10, 0, n.cx, n.cy, 0, 1]))); gl.uniform3fv(u.off, o); gl.uniform1f(u.rim, n.l === "b" ? view.rim : 0);
-        if (n.sv !== selV) { n.sv = selV; const f = sel && find(sel, [n]); n.sel = f ? f.id : -1; } gl.uniform1f(u.sel, n.sel); gl.bindVertexArray(n.vao); gl.uniform2f(u.fade, 1, 1); draw(n, p => p.f >= 1);
+        if (n.sv !== selV) { n.sv = selV; n.sel = (sel || []).flatMap(p => { const f = find(p, [n]); return f ? [f.id] : []; }).filter((x, i, a) => a.indexOf(x) === i).slice(0, 4); while (n.sel.length < 4) n.sel.push(-9); } gl.uniform4fv(u.sel, n.sel); gl.bindVertexArray(n.vao); gl.uniform2f(u.fade, 1, 1); draw(n, p => p.f >= 1);
         for (const p of n.parts) if (p.f > 0 && p.f < 1) { gl.uniform2f(u.fade, p.to ? p.f : 1 - p.f, p.to ? 1 : -1); draw(n, r => r === p); } } }
       G.trees(view, A, dir, reach, sees, on, S, al, stats); gl.bindVertexArray(null); stats.nodes = list.length;
     },
   };
+
+  // ---- the outline of a selected station ----
+  // f: a record from data/footprints.json. Its buildings are also coloured, but only those that are the station: a tower standing
+  // over an entrance is larger than the mapped station, so it is left alone
+  function mark(f) {
+    if (!f) { mk = null; K_ && K_.set(null); map.triggerRepaint(); return; }
+    const kx = Math.cos(f.c[1] * Math.PI / 180) * 0.11132, ky = 0.111132, un = r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push([r[i] * kx, r[i + 1] * ky]); return o; }, ll = p => [f.c[0] + p[0] / kx / 1e6, f.c[1] + p[1] / ky / 1e6];
+    mk = { c: f.c, s: f.s.map(x => { const r = un(x.r), xs = r.map(p => p[0]), ys = r.map(p => p[1]), b = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], pts = []; for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) { const p = [b[0] + (b[2] - b[0]) * (i + 0.5) / 7, b[1] + (b[3] - b[1]) * (j + 0.5) / 7]; if (inside(p, r)) pts.push(ll(p)); } return { r, b, pts, top: 0 }; }), p: f.p.map(x => un(x.r)), u: f.u.map(x => un(x.r)), e: f.e.map(e => [e[0] * kx, e[1] * ky]) }; stand();
+  }
+  const inside = (p, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
+  // how much of a building lies inside a mapped shape, from a grid of points on it
+  function share(f, r, X0, Y0) { const b = f.id * 4, B = f.n.box, ox = (f.n.cx - X0) / MM, oy = (Y0 - f.n.cy) / MM; let on = 0, all = 0; for (let i = 0; i < 14; i++) for (let j = 0; j < 14; j++) { const x = B[b] + (B[b + 2] - B[b]) * (i + 0.5) / 14, y = B[b + 1] + (B[b + 3] - B[b + 1]) * (j + 0.5) / 14; if (!over(f.n, f.id, x, y)) continue; all++; if (inside([ox + x / 10, oy + y / 10], r)) on++; } return all ? on / all : 0; }
+  // how tall is what stands on each shape? Asked again as finer models arrive
+  function stand() {
+    const pick = [], X0 = mX(mk.c[0]), Y0 = mY(mk.c[1]);
+    for (const s of mk.s) { const hs = new Map(); for (const p of s.pts) { const f = find(p); if (!f) continue; const k = f.n.key + f.id; if (!hs.has(k)) hs.set(k, { c: 0, h: f.h, p, ok: share(f, s.r, X0, Y0) >= 0.4 }); hs.get(k).c++; }
+      const l = [...hs.values()].filter(v => v.ok).sort((a, b) => b.c - a.c); s.top = l.length ? l[0].h : 0; pick.push(...l.slice(0, 4).map(v => v.p)); }
+    sel = pick.length ? pick : null; selV++; if (K_) K_.set(mk); map.triggerRepaint();
+  }
+  const marks = { id: "city-mark", type: "custom", renderingMode: "3d", onAdd() {}, render(_, args) { if (!K_ || !K_.on || !mk || gl.isContextLost()) return; look(args); const X = mX(mk.c[0]), Y = mY(mk.c[1]), cv = map.getCanvas(); K_.draw(Float32Array.from(mul(view.M, [MM, 0, 0, 0, 0, -MM, 0, 0, 0, 0, MM, 0, X, Y, 0, 1])), [view.eye[0] - (X - view.X) / MM, view.eye[1] - (view.Y - Y) / MM, view.eye[2]], cv.clientWidth, cv.clientHeight, clamp(1.6 + (view.z - 12) * 0.45, 1.6, 3.4), A.lit > 0.6); } };
 
   // flat things under the streets
   const under2d = { id: "city-ground", type: "custom", renderingMode: "2d", onAdd() {}, render(_, args) { if (!G || !view || gl.isContextLost()) return; look(args); if (G.ground(view, A, sunDir(), reach || 1, tick)) map.triggerRepaint(); } };
@@ -289,13 +313,17 @@ export function city(map, base, { phone = false, version = "", air = "day", inde
     gl.bindFramebuffer(gl.FRAMEBUFFER, pick.fb); gl.viewport(0, 0, 1, 1); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.colorMask(true, true, true, true); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.depthRange(0, 1); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(P.p.p); const by = [];
     for (const n of N.values()) if (n.live && under(n, x, y)) { const m = mul(T, mul(view.M, [MM / 10, 0, 0, 0, 0, -MM / 10, 0, 0, 0, 0, MM / 10, 0, n.cx, n.cy, 0, 1])); gl.uniformMatrix4fv(P.p.u.m, false, Float32Array.from(m)); gl.uniform1f(P.p.u.t, by.length); by.push(n); gl.bindVertexArray(n.vao); draw(n, p => p.f > 0.5); }
     gl.bindVertexArray(null); const o = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, o); gl.bindFramebuffer(gl.FRAMEBUFFER, keep); gl.viewport(...vp); map.painter?.context?.setDirty?.(); if (!o[3]) return null;
-    const n = by[o[2] + (o[3] - 1) * 256], id = o[0] + o[1] * 256; if (!n) return null; const b = id * 4, X = n.cx + (n.box[b] + n.box[b + 2]) / 20 * MM, Y = n.cy - (n.box[b + 1] + n.box[b + 3]) / 20 * MM;
-    return { h: Math.round(n.H[id] / 10), ll: [(X - 0.5) * 360, Math.atan(Math.sinh(Math.PI * (1 - 2 * Y))) * 180 / Math.PI], has: l => over(n, id, (mX(l[0]) - n.cx) / MM * 10, (n.cy - mY(l[1])) / MM * 10), inner: insideOf(n, id) };
+    const n = by[o[2] + (o[3] - 1) * 256], id = o[0] + o[1] * 256; if (!n) return null;
+    return describe(n, id);
   }
+  // one building: height, middle, a test for points on it, and a point surely on it
+  function describe(n, id) { const b = id * 4, X = n.cx + (n.box[b] + n.box[b + 2]) / 20 * MM, Y = n.cy - (n.box[b + 1] + n.box[b + 3]) / 20 * MM; return { h: Math.round(n.H[id] / 10), ll: [(X - 0.5) * 360, Math.atan(Math.sinh(Math.PI * (1 - 2 * Y))) * 180 / Math.PI], has: l => over(n, id, (mX(l[0]) - n.cx) / MM * 10, (n.cy - mY(l[1])) / MM * 10), inner: insideOf(n, id),
+    // points spread over the building's floor plan, to measure how much of it lies inside another shape
+    spread: () => { const B = n.box, o = []; for (let i = 0; i < 14; i++) for (let j = 0; j < 14; j++) { const x = B[b] + (B[b + 2] - B[b]) * (i + 0.5) / 14, y = B[b + 1] + (B[b + 3] - B[b + 1]) * (j + 0.5) / 14; if (over(n, id, x, y)) o.push([(n.cx + x / 10 * MM - 0.5) * 360, Math.atan(Math.sinh(Math.PI * (1 - 2 * (n.cy - y / 10 * MM)))) * 180 / Math.PI]); } return o; } }; }
   // a point surely on this building, to keep it selected across levels of detail
   function insideOf(n, k) { let best = 0, r = null; for (let t = n.at[k]; t < n.at[k + 1]; t += 3) { const a = n.I[t] * 8, b = n.I[t + 1] * 8, c = n.I[t + 2] * 8, V = n.V, s = Math.abs((V[b] - V[a]) * (V[c + 1] - V[a + 1]) - (V[c] - V[a]) * (V[b + 1] - V[a + 1])); if (s > best) { best = s; r = [(V[a] + V[b] + V[c]) / 3, (V[a + 1] + V[b + 1] + V[c + 1]) / 3]; } } if (!r) return null; const X = n.cx + r[0] / 10 * MM, Y = n.cy - r[1] / 10 * MM; return [(X - 0.5) * 360, Math.atan(Math.sinh(Math.PI * (1 - 2 * Y))) * 180 / Math.PI]; }
 
-  return { layer, under: under2d, lake, pick, find: ll => find(ll), select(ll) { sel = ll; selV++; map.triggerRepaint(); }, light(k) { A = AIR[k]; map.triggerRepaint(); }, alpha(v) { al = v; map.triggerRepaint(); },
+  return { layer, under: under2d, lake, marks, mark, pick, find: ll => find(ll), at(ll) { const f = find(ll); return f && describe(f.n, f.id); }, get marked() { return mk && mk.s.map(s => s.top); }, select(ll) { if (mk) mark(null); sel = ll && [ll]; selV++; map.triggerRepaint(); }, heights(v) { tint = v ? 1 : 0; map.triggerRepaint(); }, light(k) { A = AIR[k]; map.triggerRepaint(); }, alpha(v) { al = v; map.triggerRepaint(); },
     tallest(ll, r) { let h = 0; const X = mX(ll[0]), Y = mY(ll[1]); for (const n of N.values()) if (n.l !== "a") for (let k = 0; k < n.H.length; k++) if (n.H[k] > h * 10) { const b = k * 4, x = (n.cx - X) / MM + (n.box[b] + n.box[b + 2]) / 20, y = (Y - n.cy) / MM + (n.box[b + 1] + n.box[b + 3]) / 20; if (Math.hypot(x, y) <= r) h = n.H[k] / 10; } return Math.round(h); },
     floor(z) { minZ = z; map.triggerRepaint(); },
     ahead(ll, z, ms) { ahead = { X: mX(ll[0]), Y: mY(ll[1]), z, until: performance.now() + ms + 800 }; map.triggerRepaint(); }, onload(f) { listeners.push(f); }, index: ix,

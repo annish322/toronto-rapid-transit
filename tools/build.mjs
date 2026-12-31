@@ -1,12 +1,12 @@
 // Generates the station, neighbourhood and index pages from data/*.  Run: node tools/build.mjs
 import fs from "fs";import path from "path";import zlib from "zlib";import {fileURLToPath} from "url";
-import * as W from "../assets/walk.js";import vm from "vm";import {make} from "./sections.mjs";import {growth} from "./growth.mjs";import {research} from "./research.mjs";import {pages as extraPages} from "./pages.mjs";import {more,stationExtra} from "./more.mjs";
+import * as W from "../assets/walk.js";import vm from "vm";import {make} from "./sections.mjs";import {growth} from "./growth.mjs";import {research} from "./research.mjs";import {catchment} from "./catchment.mjs";import {related} from "./related.mjs";import {pages as extraPages} from "./pages.mjs";import {more,stationExtra} from "./more.mjs";
 const R=path.join(path.dirname(fileURLToPath(import.meta.url)),".."),rd=f=>fs.readFileSync(path.join(R,f),"utf8");
 // a figure with its label, a row of them, and the block that place.js turns into a map
 const cards=a=>`<dl class="cds">${a.filter(x=>x&&x[1]!==null&&x[1]!==undefined&&x[1]!=="").map(([t,v,s])=>`<div><dt>${t}</dt><dd>${v}${s?`<small>${s}</small>`:""}</dd></div>`).join("")}</dl>`,tab=(id,t,h)=>`<section id="${id}" data-tab="${t}">${h}</section>`;
 const pmap=(o,note)=>`<div class="mapbox"><div id="pmap"></div></div><script type="application/json" id="pdata">${JSON.stringify(o).replace(/</g,"\\u003c")}</script><p class="nt" id="ptip" role="status">${note}</p>`;
 const TTCP=JSON.parse(fs.readFileSync(new URL("ttc-pages.json",import.meta.url),"utf8")),RIDE="https://cdn.ttc.ca/-/media/Project/TTC/DevProto/Documents/Home/Transparency-and-accountability/Subway-Ridership-20232024.pdf?rev=4424b4bf53e443bd85031beab56649b7";
-const SITE="https://annish322.github.io/toronto-rapid-transit/",ASOF="December 24, 2026",VER="20261230a";
+const SITE="https://annish322.github.io/toronto-rapid-transit/",ASOF="December 24, 2026",VER="20261231a";
 const raw=zlib.gunzipSync(fs.readFileSync(path.join(R,"data/streets.bin"))),N=W.parse(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length));
 const D=JSON.parse(rd("data/places.json")),F=JSON.parse(rd("tools/site-facts.json")),src=rd("index.html"),con=n=>src.match(new RegExp(n+"=`([^`]*)`"))[1];
 const {slug,metres:dist,SPEED,ends}=W,esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"),fmt=n=>Math.round(n).toLocaleString("en-CA"),pl=(n,a,b=a+"s")=>`${fmt(n)} ${n===1?a:b}`;
@@ -30,17 +30,13 @@ const find=(d,o,max)=>{const out={};for(const k in CAT)out[k]=(k==="r"?D.PK.map(
 
 // ---- page shell ----
 const LOGO=`<svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#da291c"/><path d="M7 24 L13 12 L19 20 L27 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="24" r="2.6" fill="#fff"/><circle cx="27" cy="8" r="2.6" fill="#fff"/></svg>`;
-// Seven sections. The second row lists the pages inside the open one. index.html gets the same two rows further down.
-// Older pages still name the section they were written for; secOf puts them in today's.
+// Four purposes. The second row lists the pages inside the open one. index.html gets the same two rows further down.
 const NAV=[
- ["Explore","#home/3d",[["3D city","#home/3d"],["Guided tours","tours/"],["Future Toronto","#home/future/1"],["Walking explorer","#area"],["Network map","#explore"],["Discover","discover/"],["Compare places","compare/"],["Saved places","discover/saved.html"]]],
- ["Transit","transit/",[["Overview","transit/"],["Stations","stations/"],["Projects","infrastructure/"],["How often it comes","transit/service.html"],["Delays","transit/delays.html"],["Travel times","research/travel-time.html"],["Trip explorer","#explore/trip"],["Vehicles","transit/fleet.html"]]],
- ["Neighbourhoods","neighbourhoods/",[["Neighbourhood directory","neighbourhoods/"],["Compare neighbourhoods","compare/#n="],["Field guides","guides/"]]],
- ["Development","development/",[["Project database","development/"],["Largest projects","development/large.html"],["Building permits issued","development/construction.html"],["Compare projects","development/compare.html"],["Homes by station","stations/#homes"],["Homes by neighbourhood","neighbourhoods/#homes"]]],
- ["History","history/",[["Overview","history/"],["Unbuilt Toronto","history/unbuilt.html"],["Then and now","research/then-and-now.html"],["Timeline","research/timeline.html"],["Stories","stories/"]]],
- ["Research","research/",[["Overview","research/"],["Findings","research/findings.html"],["Articles","research/articles.html"],["Glossary","research/glossary.html"],["Monthly update","updates/"],["Sources and methods","about/"]]],
- ["Business","business/",[["Station Area Intelligence","business/"],["Products","business/#products"],["Datasets","business/datasets.html"],["Enquiry","business/enquiry.html"],["Free area report","#report/Union"],["Website card","partners/"]]]];
-const secOf=o=>/^(stories\/|research\/(then-and-now|timeline))/.test(o.url)?"History":/^research\/travel-time/.test(o.url)?"Transit":{Stations:"Transit","Transit projects":"Transit"}[o.nav]||o.nav;
+ ["Explore","#home/3d",[["3D city","#home/3d"],["Stations","stations/"],["Neighbourhoods","neighbourhoods/"],["Walking explorer","#area"],["Guided tours","tours/"],["Network map","#explore"],["Field guides","guides/"],["Discover","discover/"],["Saved places","discover/saved.html"]]],
+ ["Understand change","#home/future/2026",[["Future Toronto","#home/future/2026"],["Developments","development/"],["Permits issued","development/construction.html"],["Transit projects","infrastructure/"],["Timeline","research/timeline.html"],["Then and now","research/then-and-now.html"],["Unbuilt Toronto","history/unbuilt.html"],["Stories","stories/"],["Articles","research/articles.html"]]],
+ ["Compare and analyze","compare/",[["Compare places","compare/"],["Travel times","research/travel-time.html"],["Trip explorer","#explore/trip"],["How often it comes","transit/service.html"],["Delays","transit/delays.html"],["Compare projects","development/compare.html"],["Findings","research/findings.html"],["All research","research/"],["Sources","about/"]]],
+ ["Business","business/",[["Station Area Intelligence","business/"],["Area report","#report/Union"],["Products","business/#products"],["Datasets","business/datasets.html"],["Enquiry","business/enquiry.html"],["Website card","partners/"]]]];
+const secOf=o=>!o.nav?"":/^(business|partners)\//.test(o.url)?"Business":/^(compare\/|about\/|transit\/(service|delays)|development\/compare|research\/(index|travel-time|findings|glossary|$))/.test(o.url)?"Compare and analyze":/^(development|infrastructure|history|stories|research|updates)\//.test(o.url)?"Understand change":"Explore";
 const navH=(up,sec,url)=>`<nav id="nav" aria-label="Main">${NAV.map(([t,h])=>`<a href="${up}${h}" data-sec="${t}"${sec===t?' aria-current="page"':""}>${t}</a>`).join("")}</nav>`;
 const subH=(up,sec,url)=>{const n=NAV.find(x=>x[0]===sec);return n?`<nav class="sub" aria-label="${sec}">${n[2].map(([t,h])=>`<a href="${up}${h}"${h===url?' aria-current="page"':""}>${t}</a>`).join("")}</nav>`:""};
 const FOOT=src.match(/<footer class="foot">[\s\S]*?<\/footer>/)[0]; // the same footer as index.html
@@ -107,7 +103,8 @@ const and=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1
 const DEVN=`Homes come from the City’s Development Pipeline, which counts each unit once. Many proposals change or are never built.`;
 const near=(h)=>{const xs=h.ring.map(p=>p[0]),ys=h.ring.map(p=>p[1]);return[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2]};HB.forEach(h=>h.mid=near(h));
 
-const X=make({R,D,N,F,HB,LC,src,VER,shell,write,crumbs,esc,fmt,pl,and,pc,ord,bul,linesOf,hoodAt,HOW,ASOF});
+const CA=catchment({R,D,N,DV:JSON.parse(rd("data/dev.json")),esc,fmt});
+const X=make({CA,R,D,N,F,HB,LC,src,VER,shell,write,crumbs,esc,fmt,pl,and,pc,ord,bul,linesOf,hoodAt,HOW,ASOF});
 const Z=research({R,D,N,F,HB,X,src,shell,write,crumbs,esc,fmt,pl,and,pc,ord,bul,linesOf,hoodAt,cards,CAT,RK});X.hook.effect=Z.effect;X.hook.extra=Z.extra;
 
 for(const h of HB){
@@ -174,7 +171,7 @@ for(const n of all){const s=D.ST.find(q=>q[0]===n&&q[3]===0),a=SAR[n],ls=linesOf
 ${X.shot(X.PHOTO[n],{eager:1,alt:X.PHOTO[n]?.[4]?`${full}: ${X.PHOTO[n][4]}`:full+" station",cap:X.PHOTO[n]?.[4]?esc(X.PHOTO[n][4])+".":""})||X.tile(n,full,ls)}
 <div class="pt1"><h1>${esc(full)}</h1><p>${ls.map(k=>bul(k)+`Line ${k}`).join(" &nbsp; ")}${h?` &nbsp; in <a href="../neighbourhoods/${h.slug}.html">${esc(h.n)}</a>`:" &nbsp; in Vaughan"}</p><p class="dek">${esc(lead)}.</p>
 <div class="acts">${s?`<a class="btn" href="../#area/${encodeURIComponent(n)}">Explore the neighbourhood</a><a class="btn alt" href="../#report/${encodeURIComponent(n)}">Area report (PDF)</a>`:""}<a class="btn alt" href="../#explore/${encodeURIComponent(n)}">Live departures and map</a><a class="btn alt" href="../#home/${encodeURIComponent(n+" station")}">See it in 3D</a>${s?`<a class="btn alt" href="../compare/#s=${encodeURIComponent(n)}">Compare</a>`:""}</div></div>
-${cards([["Weekday uses",F.RD[n]?fmt(F.RD[n]):null,`<a href="${RIDE}">TTC, 2023–2024</a>`],["Opened",[...new Set(ls.map(k=>(F.OP[k+"|"+n]||[k==="5"?2026:k==="6"?2025:""])[0]))].filter(Boolean).join(", ")],["Step-free access",sx.step],["Lines",ls.length>1?ls.join(" and "):ls[0]],["Bus and streetcar routes",q0?String(q0.rt):null,"within 5 minutes on foot"],["GO Transit",q0?.go.length?`${q0.go[0][1]} min walk`:null,q0?.go.length?esc(q0.go[0][0])+" GO":""],["UP Express",XD[n]?.up?"Yes":null,"to Pearson Airport"],["Homes proposed",hs0?fmt(hs0):null,"within 10 minutes on foot"]])}
+${cards([["Weekday uses",F.RD[n]?fmt(F.RD[n]):null,`<a href="${RIDE}">TTC, 2023–2024</a>`],["Opened",[...new Set(ls.map(k=>(F.OP[k+"|"+n]||[k==="5"?2026:k==="6"?2025:""])[0]))].filter(Boolean).join(", ")],["Step-free access",sx.step],["Lines",ls.length>1?ls.join(" and "):ls[0]],["Bus and streetcar routes",q0?String(q0.rt):null,"within 5 minutes on foot"],["GO Transit",q0?.go.length?`${q0.go[0][1]} min walk`:null,q0?.go.length?esc(q0.go[0][0])+" GO":""],["UP Express",XD[n]?.up?"Yes":null,"to Pearson Airport"],["Residents",s?fmt(CA.of(s).at[1].pop):null,"within 10 minutes on foot, estimated"],["Homes proposed",hs0?fmt(hs0):null,"within 10 minutes on foot"]])}
 <div id="tabs" class="tabs" hidden></div>
 ${tab("overview","Overview",`<div class="duo"><div><h2>Where it is</h2>${pmap({n:full,ll:XD[n].ll,lm:XD[n].lm.map(x=>x[0]),dev:s?XD[n].dev:[]},"Gold: landmarks. Circles: proposed homes. Outlined ones are under review, filled ones are approved. Choose a dot to see what it is.")}</div><div><h2>Facts about the ${lrt?"stop":"station"}</h2><p>${ls.map(k=>OPEN(k,n)).join(" ")}${form.length?` Layout: ${form.map(f=>f[0].toLowerCase()+f.slice(1)).join("; ")}.`:""}${F.RD[n]?` The TTC counted about ${fmt(F.RD[n])} uses on an average weekday in 2023–2024${(r=>r===1?", the most of the":`, ${ord(r)} of the`)(1+Object.values(F.RD).filter(v=>v>F.RD[n]).length)} ${Object.keys(F.RD).length} stations with a count.`:""}</p>${facts?`<ul>${facts}</ul>`:""}${lrt?"":`<p class="nt">Facts checked against <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(wt.replace(/ /g,"_"))}">Wikipedia: ${esc(wt)}</a> in December 2026.</p>`}
 <h2>Official pages</h2><ul>${TTCP[n]?`<li><a href="https://www.ttc.ca/subway-stations/${TTCP[n]}">TTC: ${esc(full)}</a></li>`:""}${q0?.go.length?`<li><a href="https://www.gotransit.com/en/find-a-station-or-stop">GO Transit: find a station</a></li>`:""}<li><a href="https://www.ttc.ca/service-alerts">TTC: service alerts</a></li></ul></div></div>
@@ -186,9 +183,9 @@ ${tab("transit","Transit Connections",`${trans||X.outside(n)}${XD[n]?.up?`<p>UP 
 <h2>Next stops</h2><ul>${prev.map(([k,x,y])=>`<li>${bul(k)}${[x,y].filter(Boolean).map(z=>`<a href="${slug(z)}.html">${esc(z)}</a>`).join(" and ")}</li>`).join("")}</ul>
 ${SX(n,ls,q0?q0.rts:[],XD[n].ll)}
 ${sx.infra}`)}
-${s?tab("neighbourhood","Neighbourhood",`${XD[n].lm.length?`<h2>Nearby landmarks</h2>${X.lmCards(XD[n].lm)}`:""}<h2>On foot</h2>${walk}
+${s?tab("neighbourhood","Neighbourhood",`${XD[n].lm.length?`<h2>Nearby landmarks</h2>${X.lmCards(XD[n].lm)}`:""}${CA.table(s,full)}<h2>On foot</h2>${walk}
 ${sx.shops}${h?`<p><a href="../neighbourhoods/${h.slug}.html">More about ${esc(h.n)}</a></p>`:""}`):""}
-${s?tab("development","Developments",sx.dev):""}</main>`})))}
+${s?tab("development","Developments",sx.dev+CA.list(s,full)):""}</main>`})))}
 for(const s of D.ST.filter(s=>s[3]===1)){const q=find(W.reach(N,s[4].flatMap(e=>ends(N,e)),1200),s[4],1200);INFO.set(s[0],{rts:q.rt,go:[],tt:q.t.filter(x=>x[2][3]===0).map(x=>[x[0],W.mins(x[1])])})}
 XD=X.exploreData(n=>INFO.get(n));X.photoData();PG.forEach(f=>f())
 
@@ -200,6 +197,8 @@ fs.writeFileSync(path.join(R,"areas.html"),`<!DOCTYPE html><html lang="en-CA"><h
 fs.writeFileSync(path.join(R,"sitemap.xml"),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["",...pages].map(u=>`<url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 
 // ---- keep index.html on the same menus, figures and versions ----
-for(const f of ["dev","infra","compare","place","panel","network","search","access","then","timeline","business","unbuilt","service","devcompare","discover","collection"]){const q=path.join(R,"assets",f+".js");fs.writeFileSync(q,fs.readFileSync(q,"utf8").replace(/(map|panel|then|aerial|reach|walk|score)\.js\?v=\w+/g,"$1.js?v="+VER))}
+for(const f of ["dev","infra","compare","place","panel","network","search","access","then","timeline","business","unbuilt","service","devcompare","discover","collection","city","city-mark","city-info","explorer"]){const q=path.join(R,"assets",f+".js");fs.writeFileSync(q,fs.readFileSync(q,"utf8").replace(/(map|panel|then|aerial|reach|walk|score|city-land|city-mark|city-info|blocks)\.js\?v=\w+/g,"$1.js?v="+VER))}
 fs.writeFileSync(path.join(R,"index.html"),src.replace(/(search\.js|motion\.js|motion\.css)\?v=\w+/g,"$1?v="+VER).replace(/explore\.json\?v=\w+/,"explore.json?v="+VER).replace(/const AVER="\w+"/,`const AVER="${VER}"`).replace(/<nav id="nav"[\s\S]*?<\/nav>/,()=>navH("","","")).replace(/<!--sub-->[\s\S]*?<!--\/sub-->/,()=>`<!--sub-->${NAV.map(x=>subH("",x[0],"").replace("<nav ",`<nav hidden data-sec="${x[0]}" `)).join("")}<!--/sub-->`).replace(/const SA=`[^`]*`/,()=>"const SA=`"+SA2+"`").replace(/<!--at:(\w+)-->[\s\S]*?<!--\/at-->/g,(_,k)=>{if(!(k in HOME))throw new Error("no home block "+k);return `<!--at:${k}-->${HOME[k]}<!--/at-->`}));
-console.log(pages.length,"pages");if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(HB.map(h=>({n:h.n,...h.sh,homes:h.homes,nodes:h.nodes.length}))));
+{const f=path.join(R,"data/search.json"),a=JSON.parse(fs.readFileSync(f,"utf8")).filter(r=>!/^stories\/\w/.test(r[2])),T=s=>s.replace(/&amp;/g,"&").replace(/<[^>]*>/g,"");
+ for(const n of fs.readdirSync(path.join(R,"stories")))if(/\.html$/.test(n)&&n!=="index.html")a.push([5,T(/<h1>([\s\S]*?)<\/h1>/.exec(fs.readFileSync(path.join(R,"stories",n),"utf8"))[1]),"stories/"+n,"Story",0,{m:1}]);fs.writeFileSync(f,JSON.stringify(a))}
+console.log(pages.length,"pages,",related({R,pages}),"with links to tours, guides and stories");if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(HB.map(h=>({n:h.n,...h.sh,homes:h.homes,nodes:h.nodes.length}))));

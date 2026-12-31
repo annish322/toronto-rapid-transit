@@ -19,6 +19,10 @@ Run these in order:
    - `node tools/service.mjs <ttc gtfs.zip> <weekday> <Saturday> <Sunday>` writes `data/service.json`, how often every route comes. Run it when the TTC changes its schedule, about every six weeks, and update the dates in `tools/more.mjs` and `tools/about.html`.
    - `node tools/delays.mjs <subway.csv> <lrt.csv> <last month>` writes `tools/delays.json` from the TTC delay logs. Update the months named in `tools/more.mjs` and `tools/about.html`.
    - `node tools/whatif.mjs` works out travel times with each unbuilt line and writes `tools/whatif.json`. Run it after `data/net.json` changes.
+   - `node tools/blocks.mjs <empty folder>` collects 2021 census counts for 3,743 small areas from Statistics Canada and writes `data/blocks.bin`. It takes about six minutes. Run it again only for a new census or after step 1 changes the street network.
+   - `node tools/venues.mjs <empty folder>` writes `data/venues.json`: places to eat, shops and gyms from OpenStreetMap, and employment land from the City's zoning by-law. Run it after `blocks.mjs`.
+   - `node tools/footprints.mjs` writes `data/footprints.json`, the red station outlines in the 3D city.
+   - `node tools/route.test.mjs` checks that walks drawn on the map are as long as the walks measured.
 6. `node tools/build.mjs` generates every page in `stations/`, `neighbourhoods/`, `development/`, `infrastructure/`, `compare/`, `research/`, `guides/`, `stories/`, `updates/`, `partners/`, `business/` and `about/`, `404.html`, the sitemap, the search list, the map data, and the menus and homes figures in `index.html`.
 7. `node tools/check.mjs` checks the finished pages: totals that should agree, links, page titles and the sitemap. It changes nothing.
 
@@ -30,13 +34,16 @@ Where things are written:
 
 - `tools/pages.mjs`: the station and neighbourhood directories, a page for each live project of 500 homes or more, Station Area Intelligence, sources and methods, `404.html`, and the figures on the home page (between `<!--at:…-->` marks in `index.html`). `ENQUIRY_POST` there is the form address that turns on `business/enquiry.html`.
 - `tools/about.html`: the text of the methods page.
-- `assets/score.js`: the measures, presets and scoring behind Station Area Intelligence, used by both the build and the browser.
+- `tools/catchment.mjs`: who and what is within 400 m, 800 m and 1.5 km of a station, on foot. Station pages, the comparison tool and Station Area Intelligence all read it.
+- `tools/related.mjs`: the "Read and watch" links from stations, neighbourhoods and projects to tours, stories and articles. It reads the links already on those pages, so there is no list to keep.
+- `NAV` in `tools/build.mjs`: the four menus, and which menu each page belongs to.
+- `assets/score.js`: the nine business types, the measures and scoring behind Station Area Intelligence, used by both the build and the browser.
 - `assets/directory.js`: search, filters and sorting on every directory.
 - `--s0` to `--s3` in `assets/site.css` and `index.html`: the colours for under review, approved, built and permit issued. Use them for every development map and list.
 
 `assets/motion.css` and `assets/motion.js` hold the motion shared by the home page and every generated page. All of it is off for visitors who ask for reduced motion.
 
-`assets/report.js` makes the printable area report at `#report/<place>`. `assets/sample-location-report.pdf` is a finished example and is not rebuilt by the build step.
+`assets/report.js` makes the printable area report in twelve sections, at `#report/<place>` or `#report/<place>~for~<business>`, where the business is a key of `PRE` in `assets/score.js`. `assets/sample-location-report.pdf` is a finished example and is not rebuilt by the build step.
 
 Transit project status, dates and sources are written by hand in `tools/infra.mjs`. Change a status only with a source, and update `CHECKED` when you re-read them.
 
@@ -48,7 +55,9 @@ Transit project status, dates and sources are written by hand in `tools/infra.mj
 
 `tools/more.mjs` makes these pages. The content is in plain lists, one entry each: `tools/unbuilt.mjs` (cancelled plans), `tools/tours.mjs` (guided tours), `tools/fleet.mjs` (vehicles), `tools/glossary.mjs` and `tools/articles.mjs`. Copy an entry to add one. Every entry needs a source, and `""` means unknown, which the page shows as "Data unavailable".
 
-Links into the 3D map: `#home/tour/<tour>/<stop>` and `#home/future/<1 to 4>`.
+Links into the 3D map: `#home/tour/<tour>/<stop>` and `#home/future/<2026, 2030, 2035 or 2040>` (the older 1 to 4 still work). `#home/<place>@lat,lng,zoom,tilt,turn;l=layers;m=measure;c=colour;t=light` restores a whole view. `#area/<place>~vs~<place>~in~<5, 10 or 15>~show~<categories>` does the same for the walking explorer.
+
+Saved places and collections live in the visitor's browser under `trt-saved` and `trt-sets` (`assets/saved.js`, `assets/collection.js`).
 
 ## Neighbourhood research
 
