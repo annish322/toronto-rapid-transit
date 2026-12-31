@@ -1,7 +1,8 @@
 // stage 1: every building of the City's model -> three levels of detail, in cells of the web map grid
 import {rows} from "./wkb.mjs";import fs from "fs";import v8 from "v8";import {raster,stack,box} from "./mass.mjs";import {MeshoptSimplifier as M} from "meshoptimizer";await M.ready;
-const T=[+process.argv[2],+process.argv[3]],only=process.argv[4];const fl=fs.readdirSync("out").filter(f=>/^Multi.*gpkg$/.test(f)).map(f=>[f,fs.statSync("out/"+f).size]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).filter((f,i)=>only?f.includes(only):i%T[1]===T[0]);
-const R=20037508.342789244,K=Math.cos(43.7*Math.PI/180);fs.mkdirSync("b1",{recursive:true});
+// node 2-shape.mjs <part> <parts> [name]: Toronto, from out/ to b1/.  With MISS=<folder>: Mississauga's model, from there to b1m/
+const MISS=process.env.MISS,SRC=MISS||"out",DST=MISS?"b1m":"b1",T=[+process.argv[2],+process.argv[3]],only=process.argv[4];const fl=fs.readdirSync(SRC).filter(f=>MISS?/gpkg$/.test(f):/^Multi.*gpkg$/.test(f)).map(f=>[f,fs.statSync(SRC+"/"+f).size]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).filter((f,i)=>only?f.includes(only):i%T[1]===T[0]);
+const R=20037508.342789244,K=Math.cos(43.7*Math.PI/180);fs.mkdirSync(DST,{recursive:true});
 // weld, drop the underside and zero-area faces
 function clean(P,x0,y0,z0,q){const id=new Map(),V=[],I=[];const vx=p=>{const a=Math.round((p[0]-x0)*K/q),b=Math.round((p[1]-y0)*K/q),c=Math.round((p[2]-z0)/q),k=a+","+b+","+c;let i=id.get(k);if(i===undefined){i=V.length/3;id.set(k,i);V.push(a*q,b*q,c*q)}return i};const seen=new Set();
  for(const t of P){const r=t[0];const a=vx(r[0]);for(let j=1;j+2<r.length;j++){const b=vx(r[j]),c=vx(r[j+1]);if(a===b||b===c||a===c)continue;if(V[a*3+2]<.3&&V[b*3+2]<.3&&V[c*3+2]<.3)continue;const k=[a,b,c].sort((m,n)=>m-n).join();if(seen.has(k))continue;seen.add(k);I.push(a,b,c)}}return[V,I]}
@@ -17,7 +18,8 @@ function cut(V,I,R,{L,big}){const{w,h}=R,Q=new Int32Array(w*h);
  const by=new Map(big.map(b=>[b,[]]));for(let t=0;t<I.length;t+=3){let x=0,y=0;for(let j=0;j<3;j++){x+=V[I[t+j]*3]/3;y+=V[I[t+j]*3+1]/3}const l=L[Math.min(h-1,Math.max(0,Math.floor((y-R.oy)/R.cell)))*w+Math.min(w-1,Math.max(0,Math.floor((x-R.ox)/R.cell)))];by.get(l)?.push(I[t],I[t+1],I[t+2])}
  return[...by.values()].filter(i=>i.length>11).map(i=>pack(V,i))}
 let st={n:0,raw:0,c:0,b:0,a:0,cv:0};
-for(const f of fl){const O=[];for(const[r,P]of rows("out/"+f)){if(!P.length)continue;let x=1e12,X=-1e12,y=1e12,Y=-1e12,z=1e9,Z=-1e9;for(const t of P)for(const p of t[0]){if(p[0]<x)x=p[0];if(p[0]>X)X=p[0];if(p[1]<y)y=p[1];if(p[1]>Y)Y=p[1];if(p[2]<z)z=p[2];if(p[2]>Z)Z=p[2]}
+for(const f of fl){const O=[];for(const[r,P]of rows(SRC+"/"+f)){if(!P.length||MISS&&r.Status!=="Existing")continue; // proposed and demolished buildings are in that file too
+ let x=1e12,X=-1e12,y=1e12,Y=-1e12,z=1e9,Z=-1e9;for(const t of P)for(const p of t[0]){if(p[0]<x)x=p[0];if(p[0]>X)X=p[0];if(p[1]<y)y=p[1];if(p[1]>Y)Y=p[1];if(p[2]<z)z=p[2];if(p[2]>Z)Z=p[2]}
  const ox=(x+X)/2,oy=(y+Y)/2;if(Z-z<1.5)continue;const cp=r.source==="City Planning";
  const m=clean(P,ox,oy,z,cp?.1:.05);if(!m[1].length)continue;st.raw+=P.length;
  for(const[V,I]of cp?split(...m):[m]){x=y=1e9;X=Y=Z=-1e9;for(let i=0;i<V.length;i+=3){x=Math.min(x,V[i]);X=Math.max(X,V[i]);y=Math.min(y,V[i+1]);Y=Math.max(Y,V[i+1]);Z=Math.max(Z,V[i+2])}const mx=(x+X)/2,my=(y+Y)/2,H=Z,W=(X-x)*(Y-y),cx=ox+mx/K,cy=oy+my/K;if(H<1.5)continue;for(let i=0;i<V.length;i+=3){V[i]-=mx;V[i+1]-=my}
@@ -26,6 +28,6 @@ for(const f of fl){const O=[];for(const[r,P]of rows("out/"+f)){if(!P.length)cont
  let b=W<420&&H<14?box(c[0],c[1]):null;if(!b){const q=stack(ras(),cp?4:3,cp?5:3.5,1.1,14);b=q[1].length&&q[1].length<c[1].length?q:c}
  let a=null;if(H>=18||W>=2600){const q=stack(ras(),H>60?3:1,9,3.2,60);a=q[1].length&&q[1].length<b[1].length?q:b}
  st.n++;st.c+=c[1].length/3;st.cv+=c[0].length/3;st.b+=b[1].length/3;if(a)st.a+=a[1].length/3;
- O.push({x:cx,y:cy,h:H,w:W,bb:[ox+x/K,oy+y/K,ox+X/K,oy+Y/K],z0:z,s:cp?1:0,id:r.buildingid||0,c,b,a})}}
- fs.writeFileSync("b1/"+f.slice(0,-5)+".v8",v8.serialize(O))}
+ O.push({x:cx,y:cy,h:H,w:W,bb:[ox+x/K,oy+y/K,ox+X/K,oy+Y/K],z0:z,s:cp?1:0,id:r.buildingid||0,c,b,a,...(MISS?{yr:r.STRUCTURE_YEAR_BLT||0,use:r.BUILDING_USE||"",ad:r.ADDRESS||""}:{})})}}
+ fs.writeFileSync(DST+"/"+f.slice(0,-5)+".v8",v8.serialize(O))}
 console.log(JSON.stringify(st));

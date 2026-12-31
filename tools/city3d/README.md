@@ -13,7 +13,7 @@ City of Toronto, [3D Massing](https://open.toronto.ca/dataset/3d-massing/), mult
 - Models that hold a whole block are cut into the towers that stand apart. 93 models that appear in two layers, and 192 surveyed copies of buildings that also have a detailed model, are dropped. Result: 443,642 buildings.
 - The model has no colours. Walls, windows, balconies, rooftop units and night lights are drawn by `assets/city.js` and are illustration. `3-pack.mjs` gives each building a kind (house, low, mid, tall, industrial) from its size and OpenStreetMap industrial land, and a period (to 1960, 1961 to 1990, 1991 to 2005, since) drawn at random in the proportions the 2021 Census gives for homes in its neighbourhood. Buildings on the Heritage Register get the oldest period. **The period is not the real age of a building.** Only the buildings listed in `MAT` in `3-pack.mjs` have a material picked to resemble the real one.
 - The ground is flat. Ravines and the Scarborough Bluffs are not raised or cut.
-- Outside Toronto there are no buildings in the city view.
+- Outside Toronto the city covers the map squares (about 3.5 km wide) within 1.6 km of a GO or TTC station. See "Around the stations outside Toronto". Elsewhere there are no buildings.
 
 Streets, water, piers and railways come from OpenStreetMap through OpenFreeMap. Street widths are typical metres for each class of street, not surveyed.
 
@@ -31,6 +31,25 @@ All from City of Toronto Open Data.
 Another 541,772 trees are **placed by us**, about 9 m apart, where the land cover shows closed canopy but no mapped tree. They take the average height of their neighbours. Crown shapes and leaf colours are illustration: conifers, red-leaved and flowering trees follow the species where it is known.
 
 The land cover is from 2018, so sites rebuilt since then can show old ground.
+
+## Around the stations outside Toronto
+
+52 stations: 50 on GO lines, Highway 407 and Vaughan Metropolitan Centre. 156 new squares, and 41 squares on Toronto's edge that are completed. Toronto's own buildings, trees and ground are not changed by it: packing without `AROUND` gives the same files as before.
+
+| Part | Source | Limits |
+| --- | --- | --- |
+| Mississauga buildings | City of Mississauga 3D massing model (roofs checked against laser surveys of 2021 and 2024) | The City calls it a general picture: roof types are approximated from land use. `7-mississauga.mjs` corrects about 300 records that start below ground. `8-towers.mjs` adds 13 buildings it lacks or shows much lower |
+| Other buildings | Outlines of the municipalities or OpenStreetMap, raised to the laser surface of NRCan's CanElevation HRDEM (1 m cells) by `around/roof.mjs` | Surveys of 2014 to 2025; `data/around.json` has the years of each square. Low sheds and outlines without a building in the survey are left out |
+| Towers newer than the survey | OpenStreetMap height or storeys | An estimate, 3.25 m per storey (`storeys.mjs`: what measured towers here come to). The building card says "not measured" |
+| Trees | Crowns found in the same laser surface; species from the street tree lists of Mississauga and York Region | About 60% of the City's mapped trees were found in a test square inside Toronto; the middle height difference was 0.8 m. `9-ground.mjs` drops tall thin things (masts, signs, power lines, half-built towers) and anything on a highway or railway; only 5% of what it drops in the test square is near a tree the City has mapped |
+| Ground | Laser surface, map tiles and Sentinel-2 greenness, summer 2026, 10 m | Coarser than Toronto's 2018 land cover. Greenness was calibrated on four Toronto squares |
+| Periods | Mississauga's year built, or its shares for the unknown ones; elsewhere neutral | Outside Mississauga the period says nothing about age |
+
+**Roofs compared with the City of Toronto's model** on one Toronto square, middle error: houses 0.43 m, large low buildings 0.61 m, mid-rise 1.45 m, towers 2.15 m.
+
+The laser survey has no returns from water, so empty survey cells there are normal: `4-survey-gaps.mjs` checks that every gap is water.
+
+Regions far from the lake (`regions.mjs`) have their own overview files in `city/r/`, loaded only when the view is near them; from high up, their ground is loaded as far as the view reaches.
 
 ## What was wrong before (December 2026 audit)
 
@@ -86,6 +105,33 @@ node --max-old-space-size=9000 5-ground.mjs LAND
 ```
 
 `3-pack.mjs` reads the map tiles that `0-sources.mjs` saved, so copy or link `LAND/mvt` to `mvt` in this folder first. It rewrites `city/index.json`, so `5-ground.mjs` must run after it.
+
+### Around the stations outside Toronto
+
+Needs another 25 GB of disk. Work in an empty folder, `GTA` below, with `npm install` done in this folder. Run every `around/` script from inside `GTA`.
+
+```
+node .../around/1-tiles.mjs <repo>          squares to build, tiles.json
+node .../around/2-boundaries.mjs            municipal boundaries
+node .../around/3-get.mjs mvt               map tiles
+node .../around/3-get.mjs out <name>        outlines: york, brampton, oakville, burlington, milton, pickering, durham, niagara, kitchener, barrie, mississauga
+node .../around/3-water.mjs                 coarser tiles for the open lake
+node .../around/3-trees.mjs miss            and again with york
+node .../around/3-greenness-find.mjs, 3-greenness.mjs, 3-greenness-again.mjs   Sentinel-2
+node .../around/4-survey.mjs                laser surveys, about 20 GB; can be stopped and started again
+node .../around/4-survey-check.mjs, 4-survey-gaps.mjs
+node .../around/5-outlines.mjs
+node .../around/6-raise.mjs 0/4             and 1/4 to 3/4 beside it
+node .../around/9-ground.mjs 0/2            and 1/2
+```
+
+For Mississauga, download the 3D model (geopackages) and run `MISS=<folder> node 2-shape.mjs` in this folder, move `b1m` to `GTA`, then run `7-mississauga.mjs` and `8-towers.mjs` there. Last, in this folder, after the Toronto steps:
+
+```
+AROUND=GTA node --max-old-space-size=10000 3-pack.mjs
+node 7-around.mjs GTA <copy of city/ as 5-ground.mjs left it>
+cd GTA && node .../8-data.mjs <repo>
+```
 
 Step 2 can be shared: `node 2-shape.mjs 0 5` to `4 5` run side by side in about a minute. Then raise `VER` in `tools/build.mjs`.
 

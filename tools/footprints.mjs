@@ -3,10 +3,10 @@
 // and the gaps are listed at the end. Run: node tools/footprints.mjs [saved Overpass reply]. Writes data/footprints.json.
 import fs from "fs";
 import {slug} from "../assets/walk.js";
-const QUERY=`[out:json][timeout:80][bbox:43.57,-79.66,43.87,-79.1];(nwr["building"="train_station"];nwr["railway"="station"];nwr["public_transport"="station"];nwr["building"="subway_entrance"];node["railway"="subway_entrance"];way["railway"="subway_entrance"];nwr["railway"="platform"];);out body geom;`;
+const QUERY=`[out:json][timeout:80][bbox:43.03,-81.05,44.44,-78.8];(nwr["building"="train_station"];nwr["railway"="station"];nwr["public_transport"="station"];nwr["building"="subway_entrance"];node["railway"="subway_entrance"];way["railway"="subway_entrance"];nwr["railway"="platform"];);out body geom;`;
 const J=f=>JSON.parse(fs.readFileSync(f,"utf8")),src=process.argv[2]?J(process.argv[2]):await(await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"User-Agent":"toronto-map-build/1.0"},body:new URLSearchParams({data:QUERY})})).json();
 const ST=J("data/explore.json").st,FORM=J("tools/site-facts.json").FORM,K=Math.cos(43.7*Math.PI/180)*111320,R=111132,far=(a,b)=>Math.hypot((a[0]-b[0])*K,(a[1]-b[1])*R);
-const list=Object.entries(ST).filter(([,s])=>!s.out||s.l.length).map(([n,s])=>({n,ttc:s.l.length>0,ll:s.ll,lines:s.l,s:[],p:[],u:[],e:[]}));
+const list=Object.entries(ST).filter(([,s])=>s.ll).map(([n,s])=>({n,ttc:s.l.length>0,ll:s.ll,lines:s.l,s:[],p:[],u:[],e:[]}));
 const P=g=>g.map(p=>[p.lon,p.lat]),same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
 // a mapped area can be one closed way or several ways that join end to end
 function rings(e){if(e.type==="way")return[P(e.geometry)];const w=(e.members||[]).filter(m=>m.type==="way"&&m.role!=="inner"&&m.geometry).map(m=>P(m.geometry)),out=[];
