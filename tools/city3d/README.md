@@ -11,7 +11,7 @@ City of Toronto, [3D Massing](https://open.toronto.ca/dataset/3d-massing/), mult
 - 443,680 models in 165 layers. About 440,000 are measured buildings, half of them with real roof shapes. 3,422 are detailed models from City Planning, among them the CN Tower, Rogers Centre, City Hall and most of downtown.
 - The City says the model is for illustration only and does not promise that it is complete or up to date. Some places are plain: **BMO Field is a solid block** in the City's data, with no pitch or stands.
 - Models that hold a whole block are cut into the towers that stand apart. 93 models that appear in two layers, and 192 surveyed copies of buildings that also have a detailed model, are dropped. Result: 443,642 buildings.
-- The model has no colours. Walls, windows, balconies, rooftop units and night lights are drawn by `assets/city.js` and are illustration. `3-pack.mjs` gives each building a kind (house, low, mid, tall, industrial) from its size and OpenStreetMap industrial land, and a period (to 1960, 1961 to 1990, 1991 to 2005, since) drawn at random in the proportions the 2021 Census gives for homes in its neighbourhood. Buildings on the Heritage Register get the oldest period. **The period is not the real age of a building.** Only the buildings listed in `MAT` in `3-pack.mjs` have a material picked to resemble the real one.
+- The model has no colours. Walls, windows, balconies, rooftop units and night lights are drawn by `assets/city.js` and are illustration. Each building has one of 124 façade styles, chosen from records where there are any. See "What a building looks like".
 - The ground is flat. Ravines and the Scarborough Bluffs are not raised or cut.
 - Outside Toronto the city covers the map squares (about 3.5 km wide) within 1.6 km of a GO or TTC station. See "Around the stations outside Toronto". Elsewhere there are no buildings.
 
@@ -31,6 +31,41 @@ All from City of Toronto Open Data.
 Another 541,772 trees are **placed by us**, about 9 m apart, where the land cover shows closed canopy but no mapped tree. They take the average height of their neighbours. Crown shapes and leaf colours are illustration: conifers, red-leaved and flowering trees follow the species where it is known.
 
 The land cover is from 2018, so sites rebuilt since then can show old ground.
+
+## What a building looks like
+
+The shape of a building is measured. Its walls are not: no open dataset describes façades. So `arch/` gathers what is on record about each building, and `arch/4-classify.mjs` picks a style from `assets/city-styles.js` in this order:
+
+1. **A photograph of that building.** 112 buildings in `arch/landmarks.json`, chosen by eye from openly licensed photos on Wikimedia Commons. The file names are in the list. The photos themselves are not in this project
+2. **Its recorded wall material or colour**, from OpenStreetMap or Wikidata
+3. **A likely look** for its use, size and period. The shares in `W` follow what the recorded buildings of each period show: towers of the 1960s and 70s are mostly brick or concrete, towers since 2005 mostly glass
+
+| On record | Buildings of 1,215,938 |
+| --- | --- |
+| Use | 91,241 |
+| Year, or year of a permit at the address | 113,000 |
+| Façade: photograph, material or colour | 9,108 |
+
+Of the 2,535 towers of 45 m or more, 544 have a façade on record (109 photograph, 227 material, 208 colour). **The other 1,991 have a generalized look, and so does nearly every smaller building.** The building card says which it is.
+
+| Dataset | Used for | Licence |
+| --- | --- | --- |
+| OpenStreetMap building tags | Use, material, colour, year, name | ODbL. The use, material and year stored in `city/` are derived from it and stay under the same licence |
+| [Wikidata](https://www.wikidata.org/) P186, P1101, P2048 | Material, year | CC0 |
+| Toronto [apartment building registration](https://open.toronto.ca/dataset/apartment-building-registration/) | Year and use of rental apartment buildings | Open Government Licence – Toronto |
+| Toronto building permits, [cleared](https://open.toronto.ca/dataset/building-permits-cleared-permits/) and [active](https://open.toronto.ca/dataset/building-permits-active-permits/) | Use and year of new buildings since 2000 | Open Government Licence – Toronto |
+| Toronto [address points](https://open.toronto.ca/dataset/address-points-municipal-toronto-one-address-repository/) | Matching permits and registry to buildings | Open Government Licence – Toronto |
+| Toronto [zoning by-law](https://open.toronto.ca/dataset/zoning-by-law/) | A hint of use where nothing else is known. Not shown as a fact | Open Government Licence – Toronto |
+| Mississauga 3D model attributes | Use and year | City of Mississauga terms |
+
+Known limits:
+
+- A permit belongs to an address, not a building. Permits on sites over 15,000 m² and from 2024 on are left out, because the old building may still stand.
+- Where no year is known, a tower takes the period of towers near it, and a smaller building draws one from the census shares of its neighbourhood. Outside Toronto, old styles are used only within 350 m of a building recorded as built by 1945, or in 24 town centres built up in the 1800s (`OLD` in the script). **The period is not the building's age**, and the card shows no year.
+- A City Planning model can hold several towers and their base as one building. They then share one style.
+- Neighbourhood names are never used to pick a style.
+
+Storeys and window bays are fitted to each wall. A low wall at the foot of a tower is drawn as its podium, and a short one on top as its machine room, from the measured shape. Balconies, windows and glass are illustration.
 
 ## Around the stations outside Toronto
 
@@ -83,7 +118,7 @@ Only what is in view is downloaded, nearest first, and a flight fetches its dest
 
 Gzip, then: number of buildings, then the byte length of six streams, then the streams. All numbers are variable-length integers; signed ones are zigzag coded.
 
-1. For each building: cell (0 to 15), material, height, vertex count, triangle count
+1. For each building: cell (0 to 15), façade style, height, vertex count, triangle count, evidence, year less 1800 (0 if unknown), use. Evidence is where the use comes from (1 OpenStreetMap, 2 permit, 3 registry, 4 Mississauga, 5 zoning), plus 8 × what the façade follows (1 material, 2 colour, 3 photograph), plus 32 × where the year comes from (1 permit, 2 registry, 3 Mississauga, 4 OpenStreetMap, 5 Wikidata, 6 heritage register, no year)
 2. Its centre, as steps from the one before
 3. to 5. Vertex x, y and z, as steps
 6. Triangle corners, as steps
@@ -100,7 +135,7 @@ node 0-sources.mjs LAND
 node 4-cover.mjs LAND
 node 1-export.mjs <path to the .gdb folder>
 node 2-shape.mjs 0 1
-node 3-pack.mjs
+STYLES=ARCH/styles.v8 node 3-pack.mjs
 node --max-old-space-size=9000 5-ground.mjs LAND
 ```
 
@@ -128,9 +163,22 @@ node .../around/9-ground.mjs 0/2            and 1/2
 For Mississauga, download the 3D model (geopackages) and run `MISS=<folder> node 2-shape.mjs` in this folder, move `b1m` to `GTA`, then run `7-mississauga.mjs` and `8-towers.mjs` there. Last, in this folder, after the Toronto steps:
 
 ```
-AROUND=GTA node --max-old-space-size=10000 3-pack.mjs
+AROUND=GTA LIST=ARCH/list.v8 node --max-old-space-size=11000 3-pack.mjs
+(the façade steps below)
+AROUND=GTA STYLES=ARCH/styles.v8 node --max-old-space-size=11000 3-pack.mjs
 node 7-around.mjs GTA <copy of city/ as 5-ground.mjs left it>
 cd GTA && node .../8-data.mjs <repo>
+```
+
+### Façades
+
+In an empty folder, `ARCH` below, save the datasets above as `reg.csv`, `perm00.csv` and `permits.csv`, `addr.csv`, `zone.json` (GeoJSON) and `wdP186.csv`, `wdP1101.csv`, `wdP2048.csv` (Wikidata query results). Run from inside `ARCH`:
+
+```
+node .../arch/1-osm.mjs                     building tags, politely; run again until no part is missing
+node .../arch/2-permits.mjs, 2-addresses.mjs
+node .../arch/3-link.mjs                    facts for each building of list.v8
+node .../arch/4-classify.mjs ARCH <repo>    styles.v8
 ```
 
 Step 2 can be shared: `node 2-shape.mjs 0 5` to `4 5` run side by side in about a minute. Then raise `VER` in `tools/build.mjs`.
@@ -162,5 +210,19 @@ Same computer, 1385 × 670 map. One frame, processor and graphics card together,
 | Port Lands | 4.5 ms | 6.1 ms | 2.1 million | 106 |
 
 During flights from the whole city to downtown, Scarborough, High Park, Etobicoke and North York, the median gap between frames was about 15 ms and nearly all were under 31 ms. The longest in the last run was 36 ms. City files in memory stayed under 300 MB.
+
+## Measured with façade styles, December 31, 2026
+
+Same computer, 1440 × 900, one frame, median. The published version and this one, measured one after the other:
+
+| View | Before | With styles |
+| --- | --- | --- |
+| Union Station | 6.7 to 8.0 ms | 7.2 to 7.9 ms |
+| Annex | 7.5 to 8.5 ms | 7.6 to 7.8 ms |
+| Square One | 8.3 ms | 6.2 ms |
+| Vaughan Metropolitan Centre | 7.3 ms | 5.6 ms |
+| Hamilton | 7.7 ms | 5.9 ms |
+
+Buildings take about 15% more graphics memory, because every wall now carries its own bottom and top. Styles are looked up for each pixel, not each corner: passing them from the corners made central Toronto about 30% slower.
 
 Not tested: real phones, a physical trackpad, integrated graphics, Safari or Firefox, or a slow connection.

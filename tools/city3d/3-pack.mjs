@@ -3,9 +3,9 @@ import fs from "fs";import v8 from "v8";import zlib from "zlib";import {raster} 
 // AROUND: the folder with the areas outside Toronto (tiles.json, b1m, b1x, mvt). Without it only Toronto is packed
 const AROUND=process.env.AROUND,OUT=process.argv[2]||"../../city",R=20037508.342789244,K=Math.cos(43.7*Math.PI/180);
 const M=(lng,lat)=>[lng/180*R,Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))*6378137];
-// facades worth getting right: [lng, lat, material]. 4 plain concrete, 5 white roof, 6 stone, 7 gold glass, 8 black steel, 9 white marble, 10 red granite, 11 dark metal, 12 red-brown brick
-const MAT=[[-79.38707,43.64258,4],[-79.3893,43.6414,5],[-79.38062,43.64528,6],[-79.3796,43.6463,7],[-79.3799,43.6467,7],[-79.38075,43.64784,8],[-79.38199,43.64789,8],[-79.38124,43.64662,8],[-79.38172,43.64872,9],[-79.3794,43.6492,10],[-79.38445,43.65335,4],[-79.3837,43.65365,4],[-79.38175,43.65255,6],[-79.3946,43.6677,6],[-79.40946,43.67803,6],[-79.3915,43.6625,6],[-79.3790,43.6435,11]].map(([a,b,m])=>[...M(a,b),m]);
-const A=new Map(),B=new Map(),C=new Map(),put=(m,k,b)=>(m.get(k)||m.set(k,[]).get(k)).push(b);let n=0,dup=0;const once=new Set(),tall=[];const hit=MAT.map(()=>null);
+// LIST=<file>: write a light list of all buildings for arch/ and stop. Otherwise STYLES=<file> gives each building its style and evidence
+const STY=process.env.STYLES&&v8.deserialize(fs.readFileSync(process.env.STYLES));if(!STY&&!process.env.LIST)throw new Error("set LIST or STYLES, see README");
+const A=new Map(),B=new Map(),C=new Map(),put=(m,k,b)=>(m.get(k)||m.set(k,[]).get(k)).push(b);let n=0,dup=0;const once=new Set(),tall=[];
 const ALL=fs.readdirSync("b1").flatMap(f=>v8.deserialize(fs.readFileSync("b1/"+f)));
 // City Planning models reach 10 m below ground. Which ones do shows in the base of the surveyed buildings next door.
 // ground.json: surveyed buildings whose base is too low, by the City's outline edition ([x, y, height, metres to take off])
@@ -38,7 +38,7 @@ const inA=(L,x,y)=>L.find(o=>x>o.b[0]&&x<o.b[2]&&y>o.b[1]&&y<o.b[3]&&inR(x,y,o.g
 const HER=new Map();for(const[x,y]of JSON.parse(fs.readFileSync("heritage.json")).map(p=>M(...p))){const k=Math.floor(x/60)+","+Math.floor(y/60);(HER.get(k)||HER.set(k,[]).get(k)).push([x,y])}
 const heritage=b=>{const k=Math.floor(b.x/60),l=Math.floor(b.y/60);if(b.h>70)return false;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const p of HER.get((k+i)+","+(l+j))||[])if(p[0]>b.bb[0]-2&&p[0]<b.bb[2]+2&&p[1]>b.bb[1]-2&&p[1]<b.bb[3]+2)return true;return false};
 const IND=new Set(),Z=16384*64;for(const D of ["mvt",...(AROUND?[AROUND+"/mvt"]:[])])for(const f of fs.readdirSync(D)){const[x,y]=f.slice(0,-4).split("-").map(Number);for(const q of tile(fs.readFileSync(D+"/"+f),["landuse"]).landuse||[])if(q.p.class==="industrial")for(let j=0;j<64;j++){const Y=(j+.5)*64,X=[];for(const r of q.r)for(let i=0,k=r.length-2;i<r.length;k=i,i+=2)if((r[i+1]>Y)!==(r[k+1]>Y))X.push(r[i]+(Y-r[i+1])/(r[k+1]-r[i+1])*(r[k]-r[i]));X.sort((a,b)=>a-b);for(let k=0;k+1<X.length;k+=2)for(let i=Math.max(0,Math.ceil(X[k]/64-.5));i<64&&(i+.5)*64<X[k+1];i++)IND.add((y*64+j)*Z+x*64+i)}}
-const roll=b=>{let h=Math.imul(Math.round(b.x)^Math.imul(Math.round(b.y),2654435761),2246822519);h^=h>>>13;h=Math.imul(h,3266489917);return((h^h>>>16)>>>0)/4294967296},E_={};
+const roll=b=>{let h=Math.imul(Math.round(b.x)^Math.imul(Math.round(b.y),2654435761),2246822519);h^=h>>>13;h=Math.imul(h,3266489917);return((h^h>>>16)>>>0)/4294967296},E_={};let lost=0;
 function era(b){if(b.o&&b.yr)return b.yr<=1960?0:b.yr<=1990?1:b.yr<=2005?2:3; // Mississauga gives the year
  if(b.o){const s=[...(b.old?[1,1,1,1]:share)];if(b.h>=45){s[0]*=.04;if(b.h>120){s[1]*=.35;s[2]*=.5}}let r=roll(b)*(s[0]+s[1]+s[2]+s[3]);for(let i=0;i<3;i++)if((r-=s[i])<0)return i;return 3}
  if(heritage(b))return 0;const m=inA(MUNI,b.x,b.y)?.n||"",s=[...(inA(HOOD,b.x,b.y)?.s||[1,1,1,1])],old=/^(TORONTO|YORK|EAST YORK|OLD TORONTO)$/i.test(m);
@@ -46,19 +46,19 @@ function era(b){if(b.o&&b.yr)return b.yr<=1960?0:b.yr<=1990?1:b.yr<=2005?2:3; //
  if(b.h>=45){s[0]*=.04;if(b.h>120){s[1]*=.35;s[2]*=.5}}  // few towers are older than 1960, and few of the tallest predate the 1990s
  let r=roll(b)*(s[0]+s[1]+s[2]+s[3]);for(let i=0;i<3;i++)if((r-=s[i])<0)return i;return 3}
 {for(const b of ALL){if(b.off)continue;const key=[b.x,b.y,b.h].map(v=>Math.round(v)).join();if(once.has(key)){dup++;continue}once.add(key);n++;const X=(b.x+R)/(2*R),Y=(R-b.y)/(2*R),cx=Math.floor(X*32768),cy=Math.floor(Y*32768);
- b.X=X;b.Y=Y;b.k=b.h>=45?3:b.w<420&&b.h<14?0:b.h<14?1:2;if(b.k===1&&b.w>500&&IND.has(Math.floor(b.Y*Z)*Z+Math.floor(b.X*Z)))b.k=13;b.e=era(b);E_[b.k+"/"+b.e]=(E_[b.k+"/"+b.e]||0)+1;MAT.forEach((m,i)=>{if(m[0]>b.bb[0]&&m[0]<b.bb[2]&&m[1]>b.bb[1]&&m[1]<b.bb[3]&&(!hit[i]||hit[i].h<b.h))hit[i]=b});
+ b.X=X;b.Y=Y;b.k=b.h>=45?3:b.w<420&&b.h<14?0:b.h<14?1:2;if(b.k===1&&b.w>500&&IND.has(Math.floor(b.Y*Z)*Z+Math.floor(b.X*Z)))b.k=13;b.e=era(b);if(STY){const q=STY.get(b.x.toFixed(2)+","+b.y.toFixed(2)+","+ +b.h.toFixed(1));if(q)[b.st,b.ev,b.yy,b.us]=q;else{b.st=55;b.ev=b.yy=b.us=0;lost++}if((b.ev>>3&3)===3)b.b=b.c}
  b.cell=(cy&3)*4+(cx&3);put(C,cx+"-"+cy,b);const p=(cx>>2)+"-"+(cy>>2);put(B,p,b);if(b.a)put(A,p,b)}}
-if(process.argv[3]){const cs=M(-79.3805,43.6478);console.log([...B.values()].flat().filter(b=>b.h>150&&Math.hypot(b.x-cs[0],b.y-cs[1])<650).sort((a,b)=>b.h-a.h).map(b=>[(b.x/R*180).toFixed(5),(Math.atan(Math.sinh(b.y/6378137))*180/Math.PI).toFixed(5),Math.round(b.h),Math.round(b.w)].join(" ")).join("\n"))}
-// landmarks keep their full shape at every distance where single buildings can be told apart
-hit.forEach((b,i)=>{if(b){b.k=MAT[i][2];b.b=b.c}console.log("material",MAT[i][2],b?Math.round(b.h)+" m "+Math.round(b.w)+" m2":"NOT FOUND")});
+if(process.env.LIST){const O=[];for(const b of ALL){if(b.off||b.X===undefined)continue;const[V,I]=b.c;let up=0,hi=0,mid=0;for(let t=0;t<I.length;t+=3){const p=I[t]*3,q=I[t+1]*3,r=I[t+2]*3,A=Math.abs((V[q]-V[p])*(V[r+1]-V[p+1])-(V[r]-V[p])*(V[q+1]-V[p+1]))/2,z=(V[p+2]+V[q+2]+V[r+2])/3;if(A<.05)continue;up+=A;if(z>b.h*.55)hi+=A;if(z>b.h*.3)mid+=A}
+ O.push([+b.x.toFixed(2),+b.y.toFixed(2),+b.h.toFixed(1),Math.round(b.w),b.bb,b.k,b.e,b.o?1:0,b.s?1:0,b.yr||0,b.use||"",b.ad||"",!b.o&&heritage(b)?1:0,Math.round(up),Math.round(hi),Math.round(mid),b.src||"",inA(MUNI,b.x,b.y)?.n||"","",I.length/3])}fs.writeFileSync(process.env.LIST,v8.serialize(O));console.log("list",O.length);process.exit()}
+console.log("without a style",lost);
 class W{constructor(){this.a=[]}u(v){while(v>127){this.a.push(v&127|128);v=Math.floor(v/128)}this.a.push(v)}s(v){this.u(v<0?-v*2-1:v*2)}}
 const q=v=>Math.round(v*10);
 // streams of like numbers compress far better than mixed records
 function enc(L,key,z,tx,ty){const n2=2**z,s=Array.from({length:6},()=>new W);const size=2*R/n2*K*10;let px=0,py=0;L=[...L].sort((a,b)=>(a.cell-b.cell)||(Math.floor(a.Y*n2*64)-Math.floor(b.Y*n2*64))||(a.X-b.X));
- for(const b of L){const[V,I]=b[key],x=Math.round((b.X*n2-tx)*size),y=Math.round((b.Y*n2-ty)*size);s[0].u(b.cell);s[0].u(b.k+16*b.e);s[0].u(q(b.h));s[0].u(V.length/3);s[0].u(I.length/3);s[1].s(x-px);s[1].s(y-py);px=x;py=y;let a=0,c=0,d=0;
+ for(const b of L){const[V,I]=b[key],x=Math.round((b.X*n2-tx)*size),y=Math.round((b.Y*n2-ty)*size);s[0].u(b.cell);s[0].u(b.st);s[0].u(q(b.h));s[0].u(V.length/3);s[0].u(I.length/3);s[0].u(b.ev);s[0].u(b.yy);s[0].u(b.us);s[1].s(x-px);s[1].s(y-py);px=x;py=y;let a=0,c=0,d=0;
   for(let i=0;i<V.length;i+=3){const x=q(V[i]),y=q(V[i+1]),z=q(V[i+2]);s[2].s(x-a);s[3].s(y-c);s[4].s(z-d);a=x;c=y;d=z}let p=0;for(const i of I){s[5].s(i-p);p=i}}
  const h=new W;h.u(L.length);s.forEach(x=>h.u(x.a.length));return Buffer.concat([h,...s].map(x=>Buffer.from(x.a)))}
-console.log("material/period",JSON.stringify(E_));for(const d of["13","15"]){fs.rmSync(OUT+"/"+d,{recursive:true,force:true})}for(const d of["13","15"])fs.mkdirSync(OUT+"/"+d,{recursive:true});const T={};
+for(const d of["13","15"]){fs.rmSync(OUT+"/"+d,{recursive:true,force:true})}for(const d of["13","15"])fs.mkdirSync(OUT+"/"+d,{recursive:true});const T={};
 const save=(f,b,k)=>{const g=zlib.gzipSync(b,{level:9});fs.writeFileSync(OUT+"/"+f,g);const t=T[k]=T[k]||{files:0,bytes:0,max:0};t.files++;t.bytes+=g.length;t.max=Math.max(t.max,g.length);return g.length};
 const ix={b:[],c:[]};for(const[k,L]of B){const[x,y]=k.split("-").map(Number);ix.b.push([x,y,Math.max(...L.map(b=>Math.round(b.h)))]);save("13/"+k+".bin",enc(L,"b",13,x,y),"b")}
 for(const[k,L]of C){const[x,y]=k.split("-").map(Number);ix.c.push([x,y]);save("15/"+k+".bin",enc(L,"c",15,x,y),"c")}
