@@ -1,5 +1,5 @@
 // Station Area Intelligence: ranking with the visitor's own weights, why an area ranks where it does, comparison, map and download.
-import {makeMap,whenSeen,css,FC,FT,esc,load,calm,LINES} from "./map.js?v=20261231a";import {MT,PRE,percentiles,rankAreas,alike} from "./score.js?v=20261231a";
+import {makeMap,whenSeen,css,FC,FT,esc,load,calm,LINES} from "./map.js?v=20261231b";import {MT,PRE,percentiles,rankAreas,alike} from "./score.js?v=20261231b";
 const $=s=>document.querySelector(s),K=Object.keys(MT),ord=n=>n+(["th","st","nd","rd"][(n%100>>3^1&&n%10)]||"th"),and=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 const bul=k=>`<i class="bul" style="--c:${LINES[k]};--ci:${k==="1"||k==="5"?"#141414":"#fff"}" aria-hidden="true">${k}</i>`,low=s=>s[0].toLowerCase()+s.slice(1),pts=x=>x.toFixed(1);
 let L,PC,wt={...PRE.grocery[1]},R=[],cur="",all=false,cmp=[],M=null;

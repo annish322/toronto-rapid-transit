@@ -20,6 +20,16 @@ export function shown(f) {
   return `Outlined in red: ${a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a.at(-1) : a[0]}.${f.u.length ? " Dashed: platforms below the street." : f.f.some(x => /^underground/i.test(x)) ? " The platforms are underground and are not mapped." : ""} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>`;
 }
 
+// ---- outside Toronto: data/around.json, made by tools/city3d/8-data.mjs ----
+// The municipality a point is in, and where its building heights come from: the City of Mississauga's own model, or a laser
+// survey from the air with its year. A few buildings are newer than the survey; their height is estimated from OpenStreetMap
+let AR = null;
+export const around = (base, v) => AR || (AR = get("data/around.json", base, v).then(d => ({ ...d, m: d.m.map(([n, R]) => [n, R.map(r => { let x = 0, y = 0; const o = []; for (let i = 0; i < r.length; i += 2) o.push(x += r[i], y += r[i + 1]); return o; })]) })).catch(e => { AR = null; throw e; }));
+export function outside(A, ll, h) {
+  const x = (ll[0] + 79.4) * 1e4, y = (ll[1] - 43.7) * 1e4, m = A.m.find(m => m[1].some(r => inside(x, y, r)))?.[0] || "", k = Math.floor((ll[0] / 360 + .5) * 8192) + "-" + Math.floor((.5 - Math.log(Math.tan(Math.PI / 4 + ll[1] * Math.PI / 360)) / 2 / Math.PI) * 8192), s = A.y[k], est = A.est.some(e => Math.abs(e[2] - h) < 2 && metres(e, ll) < 60);
+  return { m, est, by: est ? "Estimated from the height or number of storeys mapped in OpenStreetMap. The building is newer than the survey of this area, so its height has not been measured and its shape is simplified." : m === "Mississauga" ? "Height of its highest point above the ground, from the City of Mississauga’s 3D model, updated from laser surveys of 2021 and 2024." : "Height of its highest point above the ground, measured from the air by laser" + (s ? `, ${s.length > 1 ? `${s[0]} to ${s[1]}` : s[0]}` : "") + ". Natural Resources Canada, CanElevation." };
+}
+
 // ---- address, zoning and heritage, asked of the City's own map service when a building is chosen ----
 // The point is sent to the City of Toronto and nowhere else. Zoning is what the rules allow, not what is inside today
 export const ZONE = { 0: "Residential", 1: "Parks and open space", 2: "Utility and transportation", 4: "Employment", 5: "Institutional", 6: "Commercial, residential and employment", 101: "Residential apartment", 201: "Commercial", 202: "Commercial and residential" };

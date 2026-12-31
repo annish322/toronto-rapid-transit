@@ -2,8 +2,8 @@
 // Buildings come in three levels of detail that dissolve into each other: a = tall and large buildings, always in memory;
 // b = every building, plain; c = every building with its roof. city-land.js draws ground, trees and water. The map keeps
 // the streets, transit and labels.
-import { land, HAZE } from "./city-land.js?v=20261231a";
-import { marker } from "./city-mark.js?v=20261231a";
+import { land, HAZE } from "./city-land.js?v=20261231b";
+import { marker } from "./city-mark.js?v=20261231b";
 const C = 40075016.685578488, K = Math.cos(43.7 * Math.PI / 180), MM = 1 / (C * K); // one metre in the map's 0..1 square
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const mX = lng => lng / 360 + 0.5, mY = lat => 0.5 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / (2 * Math.PI);
@@ -138,15 +138,16 @@ export function city(map, base, { phone = false, version = "", air = "day", inde
   let G = null, gl, P = {}, dead = false, A = AIR[air], minZ = 0, al = 1, tint = 0, K_ = null, mk = null, q = phone ? 1 : 2, why = "";
   const at = f => new URL("city/" + f + "?v=" + version, base).href;
   const worker = new Worker(new URL("assets/city-worker.js?v=" + version, base)); let rid = 0; const ask = new Map();
-  const N = new Map(), hasB = new Map(), hasC = new Set(), ready = [], fails = new Map(); let box = null, reach = 0, topReady = false, ahead = null, sel = null, selV = 0, bytes = 0, frame = 0, shadow = null, listeners = [], stats = {};
+  const N = new Map(), hasB = new Map(), hasC = new Set(), ready = [], fails = new Map(); let box = null, areas = [], rim = null, reach = 0, topReady = false, ahead = null, sel = null, selV = 0, bytes = 0, frame = 0, shadow = null, listeners = [], stats = {};
   const LIM = () => (phone ? 110 : 300) * 1048576;
 
-  worker.onmessage = ({ data }) => { const r = ask.get(data.id); ask.delete(data.id); if (!r) return; if (data.err) { if (data.err !== "gone") { fails.set(r.key, { n: (fails.get(r.key)?.n || 0) + 1, t: performance.now() }); if (r.all) setTimeout(load0, 3000); say(); } return; }
+  worker.onmessage = ({ data }) => { const r = ask.get(data.id); ask.delete(data.id); if (!r) return; if (data.err) { if (data.err !== "gone") { fails.set(r.key, { n: (fails.get(r.key)?.n || 0) + 1, t: performance.now() }); if (r.key === "a") setTimeout(load0, 3000); say(); } return; }
+    if (r.key.startsWith("ra/")) areas.find(a => "ra/" + a.n === r.key).top = true;
     fails.delete(r.key); data.out.forEach(t => ready.push([t.as ? r.key : r.all ? "a/" + t.x + "-" + t.y : r.key, t])); map.triggerRepaint(); };
   const say = () => listeners.forEach(f => f({ busy: ask.size + ready.length, failed: [...fails.values()].filter(f => f.n > 2).length, top: topReady }));
   const req = (key, o) => { const id = ++rid; ask.set(id, { key, ...o }); worker.postMessage({ id, ...o }); };
   let tries = 0; function load0() { if (!dead && !topReady && tries++ < 6) req("a", { url: at("a.bin"), all: true }); }
-  const ix = Promise.resolve(index || fetch(at("index.json")).then(r => { if (!r.ok) throw new Error("city " + r.status); return r.json(); })).then(j => { j.b.forEach(b => hasB.set(b[0] + "-" + b[1], b[2])); j.c.forEach(c => hasC.add(c[0] + "-" + c[1])); box = j.g; req("g", { url: at("g.bin"), as: "ground", x: box[0], y: box[1], w: box[2] * box[4], h: box[3] * box[4] }); req("w", { url: at("w.bin"), as: "water" }); map.triggerRepaint(); });
+  const ix = Promise.resolve(index || fetch(at("index.json")).then(r => { if (!r.ok) throw new Error("city " + r.status); return r.json(); })).then(j => { j.b.forEach(b => hasB.set(b[0] + "-" + b[1], b[2])); j.c.forEach(c => hasC.add(c[0] + "-" + c[1])); box = j.g; areas = j.r || []; rim = j.e; if (G) G.rim(rim); req("g", { url: at("g.bin"), as: "ground", x: box[0], y: box[1], w: box[2] * box[4], h: box[3] * box[4] }); req("w", { url: at("w.bin"), as: "water" }); map.triggerRepaint(); });
   load0();
 
   const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
@@ -187,7 +188,10 @@ export function city(map, base, { phone = false, version = "", air = "day", inde
   function choose(dt) {
     // detail follows size on screen: how many metres one pixel covers at that distance
     const reachC = view.px * [0.42, 0.95, 1.35][q], reachB = view.rim, want = [], show = new Map(), on = view.z >= minZ; reach = view.px * [0.9, 1.5, 2.1][q]; for (const m of [G.G, G.T]) for (const n of m.values()) n.on = false;
-    if (box && !G.over && !ask.size && !ready.length) want.push([1e5, "g", { url: at("g.bin"), as: "ground", x: box[0], y: box[1], w: box[2] * box[4], h: box[3] * box[4] }]); if (box && !G.lake && !ask.size && !ready.length) want.push([1e5, "w", { url: at("w.bin"), as: "water" }]);
+    if (box && !G.over("g") && !ask.size && !ready.length) want.push([1e5, "g", { url: at("g.bin"), as: "ground", x: box[0], y: box[1], w: box[2] * box[4], h: box[3] * box[4] }]); if (box && !G.lake("w") && !ask.size && !ready.length) want.push([1e5, "w", { url: at("w.bin"), as: "water" }]);
+    // the areas outside Toronto: their towers, ground overview and water come when the view gets near, after everything that is on screen
+    if (on && topReady) for (const a of areas) { const [x0, y0, x1, y1] = a.b, c = v => v / 8192, dx = Math.max(c(x0) - view.X, 0, view.X - c(x1 + 1)), dy = Math.max(c(y0) - view.Y, 0, view.Y - c(y1 + 1)), d = Math.hypot(dx, dy) / MM, near = d < (phone ? 9e3 : 22e3); if (!near && d > view.eye[2] * 1.2) continue; const u = "r/" + a.n + "-"; // from high up only the ground of a far area can be seen
+      if (!a.top && near) want.push([5e4 + d, "ra/" + a.n, { url: at(u + "a.bin"), all: true }]); if (a.g && !G.over("rg/" + a.n)) want.push([(d ? 5e4 : 4e3) + d, "rg/" + a.n, { url: at(u + "g.bin"), as: "ground", x: a.g[0], y: a.g[1], w: a.g[2] * a.g[4], h: a.g[3] * a.g[4] }]); if (a.w && !G.lake("rw/" + a.n)) want.push([5e4 + d, "rw/" + a.n, { url: at(u + "w.bin"), as: "water" }]); }
     if (on) for (const [k, h] of hasB) {
       const [bx, by] = k.split("-").map(Number), x = ((bx + 0.5) / 8192 - view.X) / MM, y = (view.Y - (by + 0.5) / 8192) / MM; if (!sees(x, y, RB * 1.08, h)) continue;
       const a = N.get("a/" + k), d = away(x, y, RB); let b = null;
@@ -248,14 +252,14 @@ export function city(map, base, { phone = false, version = "", air = "day", inde
 
   const layer = {
     id: "city", type: "custom", renderingMode: "3d",
-    onAdd(_, g) { gl = g; P = { c: prog(VS, FS), f: prog(VS, FS.replace("\n", "\n#define CUT\n")), l: prog(VS, FS.replace("\n", "\n#define CUT\n#define LOW\n")), n: prog(VS, FS.replace("\n", "\n#define LOW\n")), d: prog(DVS, DFS), g: prog(GVS, GFS), p: prog(PVS, PFS) }; const v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null); P.quad = v; G = land(gl, prog, mul, v); K_ = marker(gl, prog); if (mk) stand();
+    onAdd(_, g) { gl = g; P = { c: prog(VS, FS), f: prog(VS, FS.replace("\n", "\n#define CUT\n")), l: prog(VS, FS.replace("\n", "\n#define CUT\n#define LOW\n")), n: prog(VS, FS.replace("\n", "\n#define LOW\n")), d: prog(DVS, DFS), g: prog(GVS, GFS), p: prog(PVS, PFS) }; const v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null); P.quad = v; G = land(gl, prog, mul, v); G.rim(rim); K_ = marker(gl, prog); if (mk) stand();
       timer = gl.getExtension("EXT_disjoint_timer_query_webgl2");
       // built-in and software graphics start lighter; pace() raises them if they cope
       const x = gl.getExtension("WEBGL_debug_renderer_info"), card = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : ""; if (/swiftshader|llvmpipe|basic render/i.test(card)) q = 0; else if (/intel(?!.*arc)|mali|adreno|powervr|videocore/i.test(card)) q = 1; },
     onRemove() { dead = true; worker.terminate(); for (const n of [...N.values()]) drop(n); },
     prerender(_, args) {
       const t = performance.now(), dt = Math.min(100, t - last); pace(t - last); last = t; frame++; stats.calls = stats.tris = stats.trees = 0; look(args); tick = dt / 1000;
-      let room = 5e6, came = false; while (ready.length && room > 0) { const [k, d] = ready.shift(); came = true; if (d.as) { const id = k.slice(2); if (!(d.as === "ground" ? G.G : G.T).has(id)) G.add(id, d, k === "g" ? box : null); room -= (d.px || d.vb).byteLength; continue; } if (N.has(k)) continue; upload(k, d).fresh = true; room -= d.vb.byteLength + d.ib.byteLength; }
+      let room = 5e6, came = false; while (ready.length && room > 0) { const [k, d] = ready.shift(); came = true; if (d.as) { const far = k.length === 1 || k[0] === "r", id = far ? k : k.slice(2); if (!(d.as === "ground" ? G.G : G.T).has(id)) G.add(id, d, k === "g" ? box : k.startsWith("rg/") ? areas.find(a => a.n === k.slice(3)).g : null); room -= (d.px || d.vb).byteLength; continue; } if (N.has(k)) continue; upload(k, d).fresh = true; room -= d.vb.byteLength + d.ib.byteLength; }
       const m = choose(dt / 1000); shadows(); stats.calls0 = stats.calls; stats.tris0 = stats.tris; stats.calls = stats.tris = 0; if (m || ready.length) map.triggerRepaint(); if (came && mk) stand(); if (came || m !== layer.m) say(); layer.m = m;
     },
     render(_, args) { if (view && view.z >= minZ) timed(() => layer.paint(args)); },
@@ -323,7 +327,7 @@ export function city(map, base, { phone = false, version = "", air = "day", inde
   // a point surely on this building, to keep it selected across levels of detail
   function insideOf(n, k) { let best = 0, r = null; for (let t = n.at[k]; t < n.at[k + 1]; t += 3) { const a = n.I[t] * 8, b = n.I[t + 1] * 8, c = n.I[t + 2] * 8, V = n.V, s = Math.abs((V[b] - V[a]) * (V[c + 1] - V[a + 1]) - (V[c] - V[a]) * (V[b + 1] - V[a + 1])); if (s > best) { best = s; r = [(V[a] + V[b] + V[c]) / 3, (V[a + 1] + V[b + 1] + V[c + 1]) / 3]; } } if (!r) return null; const X = n.cx + r[0] / 10 * MM, Y = n.cy - r[1] / 10 * MM; return [(X - 0.5) * 360, Math.atan(Math.sinh(Math.PI * (1 - 2 * Y))) * 180 / Math.PI]; }
 
-  return { layer, under: under2d, lake, marks, mark, pick, find: ll => find(ll), at(ll) { const f = find(ll); return f && describe(f.n, f.id); }, get marked() { return mk && mk.s.map(s => s.top); }, select(ll) { if (mk) mark(null); sel = ll && [ll]; selV++; map.triggerRepaint(); }, heights(v) { tint = v ? 1 : 0; map.triggerRepaint(); }, light(k) { A = AIR[k]; map.triggerRepaint(); }, alpha(v) { al = v; map.triggerRepaint(); },
+  return { covers: ll => ix.then(() => hasB.has(Math.floor(mX(ll[0]) * 8192) + "-" + Math.floor(mY(ll[1]) * 8192))), layer, under: under2d, lake, marks, mark, pick, find: ll => find(ll), at(ll) { const f = find(ll); return f && describe(f.n, f.id); }, get marked() { return mk && mk.s.map(s => s.top); }, select(ll) { if (mk) mark(null); sel = ll && [ll]; selV++; map.triggerRepaint(); }, heights(v) { tint = v ? 1 : 0; map.triggerRepaint(); }, light(k) { A = AIR[k]; map.triggerRepaint(); }, alpha(v) { al = v; map.triggerRepaint(); },
     tallest(ll, r) { let h = 0; const X = mX(ll[0]), Y = mY(ll[1]); for (const n of N.values()) if (n.l !== "a") for (let k = 0; k < n.H.length; k++) if (n.H[k] > h * 10) { const b = k * 4, x = (n.cx - X) / MM + (n.box[b] + n.box[b + 2]) / 20, y = (Y - n.cy) / MM + (n.box[b + 1] + n.box[b + 3]) / 20; if (Math.hypot(x, y) <= r) h = n.H[k] / 10; } return Math.round(h); },
     floor(z) { minZ = z; map.triggerRepaint(); },
     ahead(ll, z, ms) { ahead = { X: mX(ll[0]), Y: mY(ll[1]), z, until: performance.now() + ms + 800 }; map.triggerRepaint(); }, onload(f) { listeners.push(f); }, index: ix,

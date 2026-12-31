@@ -1,0 +1,9 @@
+// no-data survey cells: how much is water on the map, and how many mapped buildings fall in it
+import fs from "fs";import {tile} from "../mvt.mjs";import {lcc} from "./lcc.mjs";const ll=(X,Y)=>[(X-.5)*360,Math.atan(Math.sinh(Math.PI*(1-2*Y)))*180/Math.PI];
+const inR=(x,y,R)=>{let c=false;for(const r of R)for(let i=0,k=r.length-2;i<r.length;k=i,i+=2)if((r[i+1]>y)!==(r[k+1]>y)&&x<r[i]+(y-r[i+1])/(r[k+1]-r[i+1])*(r[k]-r[i]))c=!c;return c};
+for(const f of fs.readdirSync("lidar").filter(f=>f.endsWith(".json"))){const k=f.slice(0,-5),j=JSON.parse(fs.readFileSync("lidar/"+f));if(j.miss/j.w/j.h<.008)continue;const buf=fs.readFileSync("lidar/"+k+".bin"),A=new Int16Array(buf.buffer,buf.byteOffset,buf.length/2),[x,y]=k.split("-").map(Number);
+ const none=(lo,la)=>{const[e,n]=lcc(lo,la),i=Math.floor(e-j.b[0]),q=Math.floor(j.b[3]-n);return i<0||q<0||i>=j.w||q>=j.h||A[q*j.w+i]===-32768};
+ let miss=0,wat=0,all=0,bl=0,ba=0,sx=0,sy=0;for(const a of[0,1])for(const c of[0,1]){const p="mvt/"+(x*2+a)+"-"+(y*2+c)+".pbf";if(!fs.existsSync(p)){console.log(k,"no map tile");continue}const T=tile(fs.readFileSync(p),["water","building"]),W=(T.water||[]).filter(f=>f.t===3);
+  for(let u=0;u<60;u++)for(let v=0;v<60;v++){all++;const X=(u+.5)/60,Y=(v+.5)/60,g=ll((x*2+a+X)/16384,(y*2+c+Y)/16384);if(!none(...g))continue;miss++;if(W.some(f=>inR(X*4096,Y*4096,f.r)))wat++;else{sx+=g[0];sy+=g[1]}}
+  for(const q of T.building||[])for(const r of q.r){if(r.length<8)continue;let X=0,Y=0;for(let i=0;i<r.length;i+=2){X+=r[i];Y+=r[i+1]}X/=r.length/2*4096;Y/=r.length/2*4096;if(X<0||X>1||Y<0||Y>1)continue;ba++;if(none(...ll((x*2+a+X)/16384,(y*2+c+Y)/16384)))bl++}}
+ const L=miss-wat;console.log(k,"no data",(miss/all*100).toFixed(1)+"%","of that on land",(L/Math.max(1,miss)*100).toFixed(0)+"%",`= ${(L/all*100).toFixed(1)}% of square`,"map buildings in gap",bl,"of",ba,L?`around ${(sy/L).toFixed(4)},${(sx/L).toFixed(4)}`:"")}

@@ -1,5 +1,5 @@
 // Up to four development projects side by side, in development/compare.html. The choice is kept in the address.
-import {load,esc,fmt} from "./map.js?v=20261231a";
+import {load,esc,fmt} from "./map.js?v=20261231b";
 const $=s=>document.querySelector(s),inp=$("#cq9"),out=$("#co9"),say=t=>$("#cs9").textContent=t,ST=["Under review","Approved or in progress","Built"];let D,ix,pick=[];
 const TY=["Not stated","Homes only","Homes with shops, offices or other space","No homes"];
 function draw(){history.replaceState(null,"",pick.length?"#"+pick.map(encodeURIComponent).join(","):location.pathname);const a=pick.map(k=>ix.get(k));if(!a.length){out.innerHTML=`<p class="empty">No project chosen yet. Type an address above, or start with the <a href="#" data-top>three largest that have a building permit</a>.</p>`;return}
