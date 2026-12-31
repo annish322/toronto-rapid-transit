@@ -1,6 +1,6 @@
 // Tabs and the small map on station and neighbourhood pages. Without JavaScript every section simply shows, one after another.
-import {makeMap,whenSeen,box,css,esc,fmt,FC,FT} from "./map.js?v=20261231e";
-import {data,STG} from "./panel.js?v=20261231e";
+import {makeMap,whenSeen,box,css,esc,fmt,FC,FT} from "./map.js?v=20261231f";
+import {data,STG} from "./panel.js?v=20261231f";
 const bar=document.querySelector("#tabs"),secs=[...document.querySelectorAll("[data-tab]")];
 if(bar&&secs.length){
  bar.innerHTML=secs.map(s=>`<button type="button" role="tab" id="t-${s.id}" aria-controls="${s.id}">${esc(s.dataset.tab)}</button>`).join("");bar.setAttribute("role","tablist");bar.hidden=false;
@@ -9,7 +9,7 @@ if(bar&&secs.length){
  btn.forEach((b,i)=>{b.onclick=()=>pick(i,{url:1,top:1});b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1,Home:-i,End:-1-i}[e.key];if(d!==undefined){e.preventDefault();pick((i+d+btn.length)%btn.length,{url:1,focus:1})}}});
  const read=()=>{const i=secs.findIndex(s=>"#"+s.id===location.hash);pick(Math.max(0,i))};read();addEventListener("hashchange",read);
  addEventListener("beforeprint",()=>secs.forEach(s=>s.hidden=false));addEventListener("afterprint",read)}
-if(document.querySelector(".tn[data-o]"))import("./then.js?v=20261231e");
+if(document.querySelector(".tn[data-o]"))import("./then.js?v=20261231f");
 document.querySelectorAll("[data-gal]").forEach(g=>{const b=g.querySelector(".galb");if(!b)return;b.hidden=false;b.onclick=e=>{const t=e.target.closest("button");if(!t)return;b.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===t));g.querySelectorAll("li").forEach(l=>l.hidden=t.dataset.c!==""&&l.dataset.c!==t.dataset.c)}});
 // every project near a station, by distance and status
 const dvf=document.querySelector("#dvf");
