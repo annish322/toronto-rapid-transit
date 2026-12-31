@@ -2,9 +2,9 @@
 // Buildings come in three levels of detail that dissolve into each other: a = tall and large buildings, always in memory;
 // b = every building, plain; c = every building with its roof. city-land.js draws ground, trees and water. The map keeps
 // the streets, transit and labels.
-import { land, HAZE } from "./city-land.js?v=20261231e";
-import { marker } from "./city-mark.js?v=20261231e";
-import { table } from "./city-styles.js?v=20261231e";
+import { land, HAZE } from "./city-land.js?v=20261231f";
+import { marker } from "./city-mark.js?v=20261231f";
+import { table } from "./city-styles.js?v=20261231f";
 const C = 40075016.685578488, K = Math.cos(43.7 * Math.PI / 180), MM = 1 / (C * K); // one metre in the map's 0..1 square
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const mX = lng => lng / 360 + 0.5, mY = lat => 0.5 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / (2 * Math.PI);
