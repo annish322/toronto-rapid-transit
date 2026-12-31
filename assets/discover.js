@@ -1,7 +1,7 @@
 // Surprise me, the day planner and the quiz in discover/. Travel times come from the published timetable, worked out here by reach.js.
-import {load,esc,fmt,LINES} from "./map.js?v=20261229a";
-import {network,times} from "./reach.js?v=20261229a";
-import {slug} from "./walk.js?v=20261229a";
+import {load,esc,fmt,LINES} from "./map.js?v=20261230a";
+import {network,times} from "./reach.js?v=20261230a";
+import {slug} from "./walk.js?v=20261230a";
 const $=s=>document.querySelector(s),COM="https://upload.wikimedia.org/wikipedia/commons/",enc=encodeURIComponent,pick=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const img=(p,w,alt)=>`<img src="${COM}${esc(p.replace(/\/\d+px-/,`/${w}px-`))}" alt="${esc(alt)}" referrerpolicy="no-referrer">`,cr=r=>`Photo: ${esc(r[5])}, <a href="https://commons.wikimedia.org/wiki/File:${enc(r[7])}">${esc(r[6])}</a>`;
 const wiki=r=>"https://en.wikipedia.org/wiki/"+enc(r[8]),fail=b=>e=>{console.error(e);b.innerHTML="<p>The data could not load. Check your connection and try again.</p>"};

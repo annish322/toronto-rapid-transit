@@ -11,11 +11,26 @@ City of Toronto, [3D Massing](https://open.toronto.ca/dataset/3d-massing/), mult
 - 443,680 models in 165 layers. About 440,000 are measured buildings, half of them with real roof shapes. 3,422 are detailed models from City Planning, among them the CN Tower, Rogers Centre, City Hall and most of downtown.
 - The City says the model is for illustration only and does not promise that it is complete or up to date. Some places are plain: **BMO Field is a solid block** in the City's data, with no pitch or stands.
 - Models that hold a whole block are cut into the towers that stand apart. 93 models that appear in two layers, and 192 surveyed copies of buildings that also have a detailed model, are dropped. Result: 443,642 buildings.
-- The model has no colours. Wall colours, windows and night lights are invented by `assets/city.js` from height and position. Only the buildings listed in `MAT` in `3-pack.mjs` have a material picked to resemble the real one.
+- The model has no colours. Walls, windows, balconies, rooftop units and night lights are drawn by `assets/city.js` and are illustration. `3-pack.mjs` gives each building a kind (house, low, mid, tall, industrial) from its size and OpenStreetMap industrial land, and a period (to 1960, 1961 to 1990, 1991 to 2005, since) drawn at random in the proportions the 2021 Census gives for homes in its neighbourhood. Buildings on the Heritage Register get the oldest period. **The period is not the real age of a building.** Only the buildings listed in `MAT` in `3-pack.mjs` have a material picked to resemble the real one.
 - The ground is flat. Ravines and the Scarborough Bluffs are not raised or cut.
 - Outside Toronto there are no buildings in the city view.
 
-Streets, water, parks and railways come from OpenStreetMap through OpenFreeMap.
+Streets, water, piers and railways come from OpenStreetMap through OpenFreeMap. Street widths are typical metres for each class of street, not surveyed.
+
+### Ground and trees
+
+All from City of Toronto Open Data.
+
+| Dataset | Used for |
+| --- | --- |
+| [Forest and Land Cover](https://open.toronto.ca/dataset/forest-and-land-cover/), 2018 | Lawn, dry grass, paving and tree cover on the ground |
+| [Topographic Mapping, Physical Location of Trees](https://open.toronto.ca/dataset/topographic-mapping-physical-location-of-trees/) | 1,249,665 trees with measured heights |
+| [Street Tree Data](https://open.toronto.ca/dataset/street-tree-data/) | Species for 219,221 of those, and 304,879 more trees. **Their height is estimated from trunk size** |
+| [Heritage Register](https://open.toronto.ca/dataset/heritage-register/) | `heritage.json`, 12,739 points |
+
+Another 541,772 trees are **placed by us**, about 9 m apart, where the land cover shows closed canopy but no mapped tree. They take the average height of their neighbours. Crown shapes and leaf colours are illustration: conifers, red-leaved and flowering trees follow the species where it is known.
+
+The land cover is from 2018, so sites rebuilt since then can show old ground.
 
 ## What was wrong before (December 2026 audit)
 
@@ -31,7 +46,7 @@ Streets, water, parks and railways come from OpenStreetMap through OpenFreeMap.
 
 ## How it is drawn
 
-`assets/city-camera.js` owns every movement. `assets/city.js` is one custom WebGL 2 layer inside MapLibre; `assets/city-worker.js` downloads and unpacks its files off the main thread.
+`assets/city-camera.js` owns every movement. `assets/city.js` draws the buildings, shadows and haze as a custom WebGL 2 layer inside MapLibre; `assets/city-land.js` draws ground, water and trees; `assets/city-worker.js` downloads and unpacks their files off the main thread.
 
 | Level | File | Holds | Used |
 | --- | --- | --- | --- |
@@ -39,7 +54,11 @@ Streets, water, parks and railways come from OpenStreetMap through OpenFreeMap.
 | b | `city/13/x-y.bin`, 73 files, 13.0 MB | Every building, simplified | Within about 9 km of the camera |
 | c | `city/15/x-y.bin`, 886 files, 33.9 MB | Every building with its roof | Within about 1.8 km |
 
-Only what is in view is downloaded, nearest first, and a flight fetches its destination while it is on the way. A slow device loses reach, then shadows, then pixel density. Unused files leave memory beyond 300 MB (110 MB on phones). A file that fails is retried; if it keeps failing, the simpler level stays and a note offers to try again.
+| Ground | `city/g.bin`, 1.9 MB, and `city/g/x-y.bin`, 73 files, 15.8 MB | Ground cover for the whole city, and sharper squares | Overview always; squares near the camera |
+| Trees | `city/t/x-y.bin`, 73 files, 8.2 MB | Every tree, 5 bytes each | Fewer and wider with distance, until the ground colour takes over |
+| Water | `city/w.bin`, 0.3 MB | Water shapes and distance from shore | Always |
+
+Only what is in view is downloaded, nearest first, and a flight fetches its destination while it is on the way. There are three quality settings. A device whose graphics card falls behind drops one, losing reach, then shadows, fine texture and pixel density, and climbs back when it copes. Built-in graphics chips start on the middle one. Unused files leave memory beyond 300 MB (110 MB on phones). A file that fails is retried; if it keeps failing, the simpler level stays and a note offers to try again.
 
 ### File format
 
@@ -54,18 +73,23 @@ Lengths are in tenths of a metre. `a.bin` holds many of these, after a list of t
 
 ## Rebuild
 
-Needs Node 22.13 or later, 6 GB of disk and about 10 GB of memory. Download the multipatch file from the City, unzip it, and in this folder:
+Needs Node 22.13 or later, 6 GB of disk and about 10 GB of memory. Download the multipatch file from the City and unzip it. In another folder, `LAND` below, put the other four datasets: Forest and Land Cover (geodatabase) unzipped in `lc/x`, tree locations (WGS84 shapefile) in `tp/x`, the street tree CSV in `st` and the Heritage Register (WGS84 shapefile) in `hr/x`. Then in this folder:
 
 ```
 npm install
+node 0-sources.mjs LAND
+node 4-cover.mjs LAND
 node 1-export.mjs <path to the .gdb folder>
 node 2-shape.mjs 0 1
 node 3-pack.mjs
+node --max-old-space-size=9000 5-ground.mjs LAND
 ```
+
+`3-pack.mjs` reads the map tiles that `0-sources.mjs` saved, so copy or link `LAND/mvt` to `mvt` in this folder first. It rewrites `city/index.json`, so `5-ground.mjs` must run after it.
 
 Step 2 can be shared: `node 2-shape.mjs 0 5` to `4 5` run side by side in about a minute. Then raise `VER` in `tools/build.mjs`.
 
-## Measured, December 27, 2026
+## Measured before the December 30 art pass, December 27, 2026
 
 Windows 11, RTX 4060 Ti, 1440 × 900, files served from the same computer. One frame, processor and graphics card together:
 
@@ -78,5 +102,19 @@ Windows 11, RTX 4060 Ti, 1440 × 900, files served from the same computer. One f
 | Phone-sized view on the same computer | 2.7 ms | 3.6 ms |
 
 60 frames a second allows 16.7 ms. Flights between downtown, Union Station, the CN Tower, North York and Scarborough: no stall over 50 ms, no frame without buildings, no unexpected turn. The point under the pointer drifts by up to 4 px over a normal zoom. City models in memory levelled off at 183 MB after 26 stops across the city.
+
+## Measured, December 30, 2026
+
+Same computer, 1385 × 670 map. One frame, processor and graphics card together, before and after ground, trees, water and new façades were added:
+
+| View | Before, median | After, median | Triangles after | Draw calls after |
+| --- | --- | --- | --- | --- |
+| Harbour and skyline | 6.6 ms | 7.3 to 9.8 ms | 2.2 million | 144 |
+| Downtown | 6.9 ms | 7.4 ms | 2.8 million | 121 |
+| King and Bay | 6.8 ms | 5.7 ms | 1.7 million | 30 |
+| Annex | 5.1 ms | 5.6 ms | 2.7 million | about 115 |
+| Port Lands | 4.5 ms | 6.1 ms | 2.1 million | 106 |
+
+During flights from the whole city to downtown, Scarborough, High Park, Etobicoke and North York, the median gap between frames was about 15 ms and nearly all were under 31 ms. The longest in the last run was 36 ms. City files in memory stayed under 300 MB.
 
 Not tested: real phones, a physical trackpad, integrated graphics, Safari or Firefox, or a slow connection.

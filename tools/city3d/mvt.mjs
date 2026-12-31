@@ -1,0 +1,6 @@
+// just enough of a vector tile reader: features of the wanted layers with their properties and rings
+export function tile(b,want){let i=0;const u=()=>{let r=0,s=1,c;do{c=b[i++];r+=(c&127)*s;s*=128}while(c&128);return r},z=v=>v&1?-(v+1)/2:v/2,out={};
+ const each=(end,f)=>{while(i<end){const t=u(),w=t&7,n=t>>3;if(w===2){const l=u(),e=i+l;if(!f(n,e))i=e;i=e}else if(w===0){const v=u();f(n,-1,v)}else i+=w===1?8:4}};
+ each(b.length,(n,e)=>{if(n!==3)return;let name="",keys=[],vals=[],F=[],ext=4096;each(e,(n,e,v)=>{if(n===1)name=b.toString("utf8",i,e);else if(n===3)keys.push(b.toString("utf8",i,e));else if(n===4){let q=null;each(e,(n,e,v)=>{if(n===1)q=b.toString("utf8",i,e);else if(v!==undefined)q=v});vals.push(q)}else if(n===2)F.push([i,e]);else if(n===5)ext=v});
+  if(!want.includes(name))return;const L=out[name]=[];for(const[s,e]of F){i=s;const f={p:{},t:0,r:[]};let tg=[],g=[];each(e,(n,e,v)=>{if(n===2)while(i<e)tg.push(u());else if(n===3)f.t=v;else if(n===4)while(i<e)g.push(u())});for(let k=0;k<tg.length;k+=2)f.p[keys[tg[k]]]=vals[tg[k+1]];
+   let x=0,y=0,c=null;for(let k=0;k<g.length;){const cmd=g[k]&7,m=g[k++]>>3;if(cmd===7)continue;for(let j=0;j<m;j++){x+=z(g[k++]);y+=z(g[k++]);if(cmd===1)f.r.push(c=[]);c.push(x*4096/ext,y*4096/ext)}}L.push(f)}});return out}

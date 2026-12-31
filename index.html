@@ -513,7 +513,7 @@ select:hover,.sw input:hover{border-color:var(--text)}
 @media(max-width:1000px){.hi .h-in,.hbz .h-in{grid-template-columns:minmax(0,1fr)}.hfu{grid-template-columns:1fr 1fr}.home .qs{grid-template-columns:1fr 1fr}.hre{grid-template-columns:1fr 1fr}.hup{grid-column:1/-1}.hto{grid-template-columns:1fr 1fr}.ct-in{min-height:0}.ct-p{max-height:none}}
 @media(max-width:620px){.hi .h-in{padding-block:22px 20px}.hst{grid-template-columns:1fr 1fr;gap:10px 18px}.home .qs,.hfu,.hre{grid-template-columns:minmax(0,1fr)}.hdv li{grid-template-columns:minmax(0,1fr) auto}.hdv .br{grid-column:1/-1;grid-row:2;height:8px}.hv{text-align:right}}
 </style>
-<link rel="stylesheet" href="assets/motion.css?v=20261229a">
+<link rel="stylesheet" href="assets/motion.css?v=20261230a">
 </head>
 <body>
 <a class="skip" href="#v-home" onclick="event.preventDefault();const m=document.querySelector('main:not([hidden])');m.tabIndex=-1;m.focus()">Skip to content</a>
@@ -622,7 +622,7 @@ select:hover,.sw input:hover{border-color:var(--text)}
 </div><div class="fl"><span>© 2026 Toronto Rapid Transit Explorer. Station photos belong to their photographers and are credited where shown.</span><span>Map traced from the City of Toronto network map. GO schedule data: Metrolinx, Open Government Licence – Ontario.</span><span style="flex:1 1 100%">Data used in this product or service is provided with the permission of Metrolinx. Metrolinx makes no representations or warranties of any kind, express or implied, with respect to the Data and assumes no responsibility for the accuracy or currency of the data used in this product or service.</span></div></div></footer>
 
 <script>
-const AVER="20261229a";const PACK=location.protocol==="file:"?"https://annish322.github.io/toronto-rapid-transit/":document.baseURI;
+const AVER="20261230a";const PACK=location.protocol==="file:"?"https://annish322.github.io/toronto-rapid-transit/":document.baseURI;
 const $=s=>document.querySelector(s);
 const LD={
 1:{n:"Line 1 Yonge–University",c:"var(--l1)",
@@ -1568,12 +1568,12 @@ const PLACES=[ // name, point, zoom, tilt, bearing, text, source, station, area,
 {const o=AREAS.map(a=>a[0]);PLACES.forEach(p=>p[8]=p[8]||munAt(p[1]));PLACES.sort((a,b)=>o.indexOf(a[8])-o.indexOf(b[8])||a[1][0]-b[1][0])}
 // ---- map style ----
 const PAL={
-day:{ur:"#dedad1",tk:"#a9a49b",sky:"#a9c9e2",hz:"#dfe7eb",land:"#eae7df",green:"#bfd0a8",water:"#86b4cd",road:"#fff",rc:"#d3cfc6",b0:"#f3efe7",b1:"#d9dde0",b2:"#a9bac9",f0:"#b3aea4",f1:"#7f8d9b",f2:"#40597a",rf:"#cfcbc2",wa:["#cdb7a2","#c9ced2","#a7bccd"],wi:["#6d6a68","#7f93a3","#6f8ea6"],sh:.09,txt:"#1b1b1b",halo:"#fff",li:["#fff",.42,[1.3,210,35]]},
-dusk:{ur:"#c2b2ac",tk:"#8f7f7c",sky:"#6a78a8",hz:"#deb59c",land:"#cdbfb8",green:"#a9ad93",water:"#7f8fb0",road:"#e9d9cd",rc:"#b5a59e",b0:"#eed3bf",b1:"#d9a98f",b2:"#9c7f97",f0:"#b08f86",f1:"#8c6a78",f2:"#573f63",rf:"#b7968c",wa:["#c99a83","#c79d90","#a08098"],wi:["#6b4b4c","#ffd9a0","#6a5478"],sh:.13,txt:"#251d24",halo:"#f3e6dc",li:["#ffcf9f",.55,[1.3,265,70]]},
-night:{ur:"#1c2330",tk:"#333c4a",sky:"#0b1424",hz:"#1a2333",land:"#161b24",green:"#1b2a24",water:"#0c2740",road:"#39424f",rc:"#222a35",b0:"#2b3340",b1:"#46536a",b2:"#7d89a6",f0:"#5a6679",f1:"#a08d63",f2:"#f2cd7c",rf:"#222a37",wa:["#2a313d","#323c4b","#2c3b50"],wi:["#e9b765","#f3d28c","#a9c4de"],sh:.2,txt:"#f5f5f5",halo:"#10151d",li:["#cfdcff",.35,[1.3,200,30]]}};
+day:{ur:"#cdc7b8",tk:"#8d877e",sky:"#a3c4dc",hz:"#d4dde2",land:"#b9b69b",green:"#9aa577",water:"#467193",rv:"#6ba2b8",road:["#a7a199","#aca69d","#b6b0a6"],rc:"#dbd4c6",pt:"#d8ccb2",pr:"#b9a78c",b0:"#f3efe7",b1:"#d9dde0",b2:"#a9bac9",f0:"#b3aea4",f1:"#7f8d9b",f2:"#40597a",rf:"#cfcbc2",wa:["#cdb7a2","#c9ced2","#a7bccd"],wi:["#6d6a68","#7f93a3","#6f8ea6"],sh:.09,txt:"#1b1b1b",halo:"#fff",li:["#fff",.42,[1.3,210,35]]},
+dusk:{ur:"#ad9d94",tk:"#75686a",sky:"#6a78a8",hz:"#ccb0a8",land:"#aa9f8e",green:"#868870",water:"#525c80",rv:"#83819a",road:["#8d8187","#92868a","#998c8d"],rc:"#b9a9a0",pt:"#b3a08d",pr:"#94816f",b0:"#eed3bf",b1:"#d9a98f",b2:"#9c7f97",f0:"#b08f86",f1:"#8c6a78",f2:"#573f63",rf:"#b7968c",wa:["#c99a83","#c79d90","#a08098"],wi:["#6b4b4c","#ffd9a0","#6a5478"],sh:.13,txt:"#251d24",halo:"#f3e6dc",li:["#ffcf9f",.55,[1.3,265,70]]},
+night:{ur:"#1c2330",tk:"#333c4a",sky:"#0b1424",hz:"#1a2333",land:"#161b24",green:"#1b2a24",water:"#0a1a2b",rv:"#123040",road:["#4a4a4c","#414752","#353d49"],rc:"#262e3a",pt:"#2f3540",pr:"#332f2c",b0:"#2b3340",b1:"#46536a",b2:"#7d89a6",f0:"#5a6679",f1:"#a08d63",f2:"#f2cd7c",rf:"#222a37",wa:["#2a313d","#323c4b","#2c3b50"],wi:["#e9b765","#f3d28c","#a9c4de"],sh:.2,txt:"#f5f5f5",halo:"#10151d",li:["#cfdcff",.35,[1.3,200,30]]}};
 const pre=t=>{const p=PAL[t];return{
- land:["background-color",p.land],green:["fill-color",p.green],park:["fill-color",p.green],water:["fill-color",p.water],river:["line-color",p.water],
- urban:["fill-color",p.ur],track:["line-color",p.tk],roadc:["line-color",p.rc],road:["line-color",p.road],
+ land:["background-color",p.land],green:["fill-color",p.green],park:["fill-color",p.green],water:["fill-color",p.water],river:["line-color",p.rv],
+ urban:["fill-color",p.ur],track:["line-color",p.tk],roadc:["line-color",p.rc],road:["line-color",["match",["get","class"],["motorway","trunk"],p.road[0],["primary","secondary","tertiary"],p.road[1],p.road[2]]],path:["line-color",p.pt],pier:["fill-color",p.pr],"pier-l":["line-color",p.pr],
   bldo:["fill-extrusion-color",["interpolate",["linear"],["coalesce",["get","render_height"],0],0,p.b0,60,p.b1,220,p.b2]]}};
 const FC=f=>({type:"FeatureCollection",features:f}),FT=(g,c,p={})=>({type:"Feature",properties:p,geometry:{type:g,coordinates:c}});
 const RAILFC=FC([...Object.entries(GORAIL).map(([k,c])=>FT("LineString",c,{t:"go",c:GC})),...Object.entries(RAIL).map(([k,c])=>FT("LineString",c,{t:"ttc",k,c:LC[k]}))]);
@@ -1592,7 +1592,9 @@ const phone=matchMedia("(pointer:coarse)").matches; // phones draw fewer pixels 
 function style(t){
  const p=PAL[t],P1=pre(t),pt=k=>({[P1[k][0]]:P1[k][1]}),w=(a,b,c)=>["interpolate",["exponential",1.5],["zoom"],10,a,14,b,18,c];
  const major=["in",["get","class"],["literal",["motorway","trunk","primary","secondary"]]],roads=["in",["get","class"],["literal",["motorway","trunk","primary","secondary","tertiary","minor","service"]]];
- const rw=["interpolate",["exponential",1.6],["zoom"],10,["case",major,.7,0],13,["case",major,2.4,.5],16,["case",major,11,5],18,["case",major,30,15]];
+ // widths in metres, so streets keep their true size beside the buildings; only the far view draws them a little wider
+ const cl=(...v)=>["match",["get","class"],"motorway",["case",["==",["get","ramp"],1],v[5],v[0]],"trunk",["case",["==",["get","ramp"],1],v[5],v[0]],"primary",v[1],"secondary",v[2],"tertiary",v[3],"minor",v[4],v[6]],px=(z,...m)=>cl(...m.map(x=>+(x/(56590/2**z)).toFixed(2)));
+ const rw=["interpolate",["exponential",2],["zoom"],10,cl(1.3,.8,.55,.1,0,.4,0),13,cl(2.8,2.5,2.1,1.6,1.15,1.3,.4),15,px(15,15,17,15,12,9,7.5,4.6),19,px(19,15,17,15,12,9,7.5,4.6)];
  const rail=(id,op,f,wd)=>({id,type:"line",source:"rail",filter:["==",["get","t"],f],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":["get","c"],"line-width":wd,"line-opacity":op}});
  const font=["Noto Sans Bold"];
  return{version:8,glyphs:"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
@@ -1604,12 +1606,15 @@ function style(t){
  {id:"urban",type:"fill",source:"ofm","source-layer":"landuse",filter:["in",["get","class"],["literal",["residential","commercial","industrial","retail"]]],paint:{...pt("urban"),"fill-opacity":["interpolate",["linear"],["zoom"],9,.9,12.5,.7,14.5,.25]}},
  {id:"green",type:"fill",source:"ofm","source-layer":"landcover",filter:["in",["get","class"],["literal",["wood","grass"]]],paint:{...pt("green"),"fill-opacity":.75}},
  {id:"park",type:"fill",source:"ofm","source-layer":"park",paint:{...pt("park"),"fill-opacity":.6}},
- {id:"hood-line",type:"line",source:"hoodl",paint:{"line-color":p.txt,"line-opacity":.28,"line-width":["interpolate",["linear"],["zoom"],9,.6,14,1.4]}},
+ {id:"hood-line",type:"line",source:"hoodl",paint:{"line-color":p.txt,"line-opacity":["interpolate",["linear"],["zoom"],10,.3,13,.2,15,.07],"line-width":["interpolate",["linear"],["zoom"],9,.6,14,1.4]}},
  {id:"mun-line",type:"line",source:"munl",maxzoom:12.8,paint:{"line-color":p.txt,"line-opacity":.55,"line-width":["interpolate",["linear"],["zoom"],9,1.2,14,3]}},
- {id:"water",type:"fill",source:"ofm","source-layer":"water",paint:pt("water")},
- {id:"river",type:"line",source:"ofm","source-layer":"waterway",paint:{...pt("river"),"line-width":w(.6,1.6,6)}},
+ {id:"water",type:"fill",source:"ofm","source-layer":"water",paint:{...pt("water"),"fill-opacity":.999}},
+ {id:"river",type:"line",source:"ofm","source-layer":"waterway",filter:["!=",["get","class"],"river"],paint:{...pt("river"),"line-width":w(.6,1.6,6)}},
  {id:"track",type:"line",source:"ofm","source-layer":"transportation",filter:["==",["get","class"],"rail"],minzoom:10.5,paint:{...pt("track"),"line-width":w(.4,.8,2.4),"line-opacity":.8}},
- {id:"roadc",type:"line",source:"ofm","source-layer":"transportation",minzoom:13,filter:roads,layout:{"line-cap":"round","line-join":"round"},paint:{...pt("roadc"),"line-gap-width":rw,"line-width":1}},
+ {id:"pier",type:"fill",source:"ofm","source-layer":"transportation",minzoom:12,filter:["all",["==",["get","class"],"pier"],["==",["geometry-type"],"Polygon"]],paint:pt("pier")},
+ {id:"pier-l",type:"line",source:"ofm","source-layer":"transportation",minzoom:13,filter:["all",["==",["get","class"],"pier"],["!=",["geometry-type"],"Polygon"]],paint:{...pt("pier-l"),"line-width":["interpolate",["exponential",2],["zoom"],13,.5,18,14]}},
+ {id:"path",type:"line",source:"ofm","source-layer":"transportation",minzoom:14,filter:["in",["get","class"],["literal",["path","track"]]],layout:{"line-cap":"round","line-join":"round"},paint:{...pt("path"),"line-width":["interpolate",["exponential",2],["zoom"],14,.5,18,9],"line-opacity":["interpolate",["linear"],["zoom"],14,0,15,.75]}},
+ {id:"roadc",type:"line",source:"ofm","source-layer":"transportation",minzoom:13,filter:["in",["get","class"],["literal",["primary","secondary","tertiary","minor"]]],layout:{"line-cap":"round","line-join":"round"},paint:{...pt("roadc"),"line-gap-width":rw,"line-width":["interpolate",["exponential",2],["zoom"],14,.45,18,8],"line-opacity":["interpolate",["linear"],["zoom"],13,0,14,.9]}},
  {id:"road",type:"line",source:"ofm","source-layer":"transportation",filter:roads,layout:{"line-cap":"round","line-join":"round"},paint:{...pt("road"),"line-width":rw}},
   {id:"hood-hit",type:"fill",source:"hood",paint:{"fill-color":"#000","fill-opacity":0}},
  {id:"hood-sel",type:"line",source:"hood",filter:["==",["get","i"],-1],paint:{"line-color":"#d8231b","line-width":4}},
@@ -1641,10 +1646,10 @@ function style(t){
  {id:"place-t",type:"symbol",source:"ofm","source-layer":"place",maxzoom:13,filter:["in",["get","class"],["literal",["city","town","suburb"]]],layout:{"text-field":["coalesce",["get","name:en"],["get","name"]],"text-font":font,"text-size":["match",["get","class"],"city",17,"town",13,12]},paint:{"text-color":p.txt,"text-halo-color":p.halo,"text-halo-width":1.8}}]}}
 let gl=null,CT=null;const lib=()=>gl||(gl=(async()=>{const c=document.createElement("canvas");if(!c.getContext("webgl2"))throw new Error("webgl");const l=document.createElement("link");l.rel="stylesheet";l.href=LIB+".css";document.head.append(l);const[m,ct]=await Promise.all([import(LIB+".mjs"),import(new URL("assets/city.js?v="+AVER,PACK).href)]);CT=ct;return m})());
 const LOC={"CooperativeGesturesHandler.WindowsHelpText":"Hold Ctrl and scroll to zoom","CooperativeGesturesHandler.MacHelpText":"Hold ⌘ and scroll to zoom","CooperativeGesturesHandler.MobileHelpText":"Use two fingers to move the map"};
-async function make(el,t,o){const m=await lib();const map=new m.Map({container:el,style:style(t),maxPitch:78,minZoom:9,maxZoom:18.6,maxBounds:[[-80.7,43.0],[-78.3,44.7]],cooperativeGestures:true,locale:LOC,attributionControl:{compact:true,customAttribution:'3D buildings: <a href="https://open.toronto.ca/dataset/3d-massing/" target="_blank" rel="noopener">City of Toronto</a>'},canvasContextAttributes:{antialias:devicePixelRatio<2},pixelRatio:Math.min(devicePixelRatio,phone?1.5:2),...o});
+async function make(el,t,o){const m=await lib();const map=new m.Map({container:el,style:style(t),maxPitch:78,minZoom:9,maxZoom:18.6,maxBounds:[[-80.7,43.0],[-78.3,44.7]],cooperativeGestures:true,locale:LOC,attributionControl:{compact:true,customAttribution:'Buildings, trees and ground: <a href="https://open.toronto.ca/dataset/3d-massing/" target="_blank" rel="noopener">City of Toronto</a>'},canvasContextAttributes:{antialias:devicePixelRatio<2},pixelRatio:Math.min(devicePixelRatio,phone?1.5:2),...o});
   map.addControl(new m.NavigationControl({visualizePitch:true}),"bottom-right");map.addControl(new m.FullscreenControl(),"bottom-right");
  map.getCanvas().setAttribute("aria-label","3D map. Use the arrow keys to move, plus and minus to zoom, and Shift with the arrow keys to turn and tilt.");return map}
-const loaded=(map,t)=>new Promise((ok,no)=>{const x=setTimeout(()=>no(new Error("timeout")),20000);map.once("style.load",()=>{clearTimeout(x);map.city=CT.city(map,PACK,{phone,version:AVER,air:t});map.addLayer(map.city.layer,"hood3");ok()})});
+const loaded=(map,t)=>new Promise((ok,no)=>{const x=setTimeout(()=>no(new Error("timeout")),20000);map.once("style.load",()=>{clearTimeout(x);map.city=CT.city(map,PACK,{phone,version:AVER,air:t});map.addLayer(map.city.under,"hood-line");map.addLayer(map.city.lake,"river");map.addLayer(map.city.layer,"hood3");ok()})});
 function light(map,t){const p=PAL[t],a=pre(t);map.city.light(t);Object.keys(a).forEach(k=>map.setPaintProperty(k,a[k][0],a[k][1]));map.setSky(style(t).sky);map.setLight(style(t).light);["lms-t","gos-t"].forEach(k=>map.setPaintProperty(k,"text-color",style(t).layers.find(l=>l.id===k).paint["text-color"]));["lms-t","gos-t"].forEach(k=>map.setPaintProperty(k,"text-halo-color",p.halo));["st-t","place-t","road-t","soons-t","here-t"].forEach(k=>{map.setPaintProperty(k,"text-color",p.txt);map.setPaintProperty(k,"text-halo-color",p.halo)});map.setPaintProperty("hood-line","line-color",p.txt)}
 const isDark=()=>{const a=document.documentElement.dataset.theme;return a?a==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
 const bul=k=>`<i class="bul sm" style="--c:${LC[k]};--ci:${k==="1"||k==="5"?"#141414":"#fff"}">${k}</i>`;
@@ -1713,7 +1718,8 @@ $q("#cplaces").onclick=e=>{const b=e.target.closest("button");if(b)place(+b.data
 $q("#ctour").onclick=tour;$q("#cprev").onclick=()=>place(step(-1));$q("#cnext").onclick=()=>place(step(1));
 $q("#cmeas").onchange=e=>{stopTour();const k=e.target.value;measure(k);if(!k)district("")};
 const HOME3=()=>({center:[-79.378,43.705],zoom:Math.max(9.05,fit([-79.64,43.58,-79.115,43.856],60)+.32),pitch:46,bearing:-17,padding:pad()});function home3(){fly(HOME3())}
-let tm=isDark()?"night":"day";const setTm=t=>{tm=t;document.querySelectorAll("#ctime button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));if(ready){light(map,t);if(meas)map.setLight({anchor:"map",color:"#fff",intensity:.18,position:[1.3,210,30]})}};
+let tm="day"; // late afternoon for everyone; dusk and night are a button away
+const setTm=t=>{tm=t;document.querySelectorAll("#ctime button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));if(ready){light(map,t);if(meas)map.setLight({anchor:"map",color:"#fff",intensity:.18,position:[1.3,210,30]})}};
 $q("#ctime").onclick=e=>{const b=e.target.closest("button");if(b)setTm(b.dataset.t)};setTm(tm);
 const LAY={sub:["ttc","ttc-x","st","st-t"],sc:["sc"],bus:["bus"],go:["go","gos","gos-t"],lms:["lms","lms-t"],soon:["soon-b","soon","soons","soons-t"],dev:["dev"],names:["road-t","place-t"]},layers=()=>{const nm=$q("#clay [value=names]").checked;document.querySelectorAll("#clay input").forEach(i=>LAY[i.value].forEach(l=>map.setLayoutProperty(l,"visibility",i.checked&&(nm||!l.endsWith("-t"))?"visible":"none")))};
 let devP=null;const devLoad=()=>devP||(devP=fetch(new URL("data/dev.json?v="+AVER,PACK)).then(r=>{if(!r.ok)throw new Error("dev "+r.status);return r.json()}).then(d=>({at:d.rows.filter(r=>r[3]<2&&r[4]).map(r=>({n:r[0],ll:[X9+r[1]/1e5,Y9+r[2]/1e5],s:r[3]===1&&d.permits[r[11]]?3:r[3],u:r[4],h:r[5],hood:r[9],y:r[8].slice(0,4),to:d.pages[r[11]]?"development/"+d.pages[r[11]]+".html":"development/#p="+encodeURIComponent(r[11])}))})).catch(e=>{devP=null;throw e}));
@@ -1952,8 +1958,8 @@ if(window.Lenis&&matchMedia("(pointer:fine) and (prefers-reduced-motion:no-prefe
  const l=new Lenis({lerp:.1,autoRaf:true,allowNestedScroll:true,prevent:e=>e.matches("#cmap,#amap,#mw,#nx"),virtualScroll:({event})=>!event.metaKey});
  addEventListener("hashchange",()=>l.scrollTo(scrollY,{immediate:true,force:true}),true)} // stop a glide before the next page opens
 </script>
-<script type="module" src="assets/search.js?v=20261229a"></script>
-<script type="module" src="assets/motion.js?v=20261229a"></script>
+<script type="module" src="assets/search.js?v=20261230a"></script>
+<script type="module" src="assets/motion.js?v=20261230a"></script>
 <script type="module">
 // The network map: assets/network.js draws it, assets/panel.js fills the panel, and the older station text stays one tap away
 const $=s=>document.querySelector(s),ex=$("#v-explore"),el=$("#stn"),load=f=>import("./assets/"+f+".js?v="+AVER);let N=null,P=null,D=null,going=null;

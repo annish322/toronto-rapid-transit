@@ -1,5 +1,5 @@
 // The map of cancelled plans in history/. Data: data/unbuilt.json, made by tools/more.mjs from tools/unbuilt.mjs.
-import {makeMap,load,whenSeen,box,css,esc,FC,FT} from "./map.js?v=20261229a";
+import {makeMap,load,whenSeen,box,css,esc,FC,FT} from "./map.js?v=20261230a";
 const el=document.querySelector("#umap"),only=el?.dataset.only,bar=document.querySelector("#ubar"),tip=document.querySelector("#utip");let M=null,kind="";
 const show=()=>{document.querySelectorAll(".prj[data-k]").forEach(p=>p.hidden=!!kind&&p.dataset.k!==kind);if(!M)return;const f=kind?["==",["get","k"],kind]:null;["ub-bed","ub","ub-s","ub-hit","ub-t"].forEach(l=>M.map.setFilter(l,l==="ub-s"?["all",["==",["get","b"],1],f||true]:l==="ub"?["all",["==",["get","b"],0],f||true]:f))};
 if(bar){bar.hidden=false;bar.onclick=e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.k;bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));show()}}
