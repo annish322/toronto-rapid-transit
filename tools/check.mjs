@@ -10,7 +10,7 @@ for(const s of Object.values(D.pages))ok(fs.existsSync(path.join(R,"development"
 for(const [f,t] of [["index.html",home],["about/index.html",about]])ok(t.includes(fmt(homes)),`${f} does not state ${fmt(homes)} homes`);
 ok(home.includes(`<b>${S.length}</b>stations`)&&home.includes(`<b>${H.length}</b>neighbourhoods`)&&home.includes(`<b>${fmt(live.length)}</b>development`),"the counts at the top of the home page are out of date");
 ok(A.length===S.filter(s=>s.t!=="Vaughan").length,"ranked areas and stations inside Toronto differ");
-for(const a of A){const s=S.find(s=>s.n===a.n);ok(!s||s.use===a.use,`station use differs for ${a.n}`);ok(!s||s.homes===null||a.units===null||s.homes<=a.units*1.15+50,`${a.n}: more homes on foot (${s&&s.homes}) than in the circle (${a.units})`)}
+for(const a of A){const s=S.find(s=>s.n===a.n);ok(!s||s.use===a.use,`station use differs for ${a.n}`);ok(!s||s.homes===null||a.units===null||s.homes===a.units,`${a.n}: homes on foot differ, ${s&&s.homes} and ${a.units}`)}
 for(const [k,p] of Object.entries(PRE))for(const q of rankAreas(A,p[1],percentiles(A)))ok(q.s>=0&&q.s<=100&&Math.abs(sum(q.parts,x=>x[3])-q.s)<1e-6&&Object.keys(p[1]).every(m=>MT[m]),`bad score for ${q.a.n} in ${k}`);
 // pages
 const pages=[],skip=new Set([".git",".github",".claude","node_modules","tools"]);(function walk(d){for(const e of fs.readdirSync(path.join(R,d),{withFileTypes:true})){if(skip.has(e.name))continue;const p=d?d+"/"+e.name:e.name;e.isDirectory()?walk(p):p.endsWith(".html")&&pages.push(p)}})("");

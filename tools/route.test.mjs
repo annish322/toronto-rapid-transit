@@ -1,0 +1,5 @@
+// The drawn walk must be as long as the walk that was measured. Run: node tools/route.test.mjs
+import fs from "fs";import zlib from "zlib";import assert from "assert";import * as W from "../assets/walk.js";
+const u=f=>new URL("../data/"+f,import.meta.url),raw=zlib.gunzipSync(fs.readFileSync(u("streets.bin"))),N=W.parse(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length)),D=JSON.parse(fs.readFileSync(u("places.json"),"utf8"));let n=0,worst=0;
+for(const s of D.ST.filter(x=>x[3]===0).filter((_,i)=>i%9===0)){const d=W.reach(N,s[4].flatMap(e=>W.ends(N,e)),1200);for(const p of [...D.PL.g,...D.PL.s,...D.PL.k]){const q=p.slice(3,6),m=W.to(N,d,q,s[4]);if(m>1200)continue;const r=W.route(N,d,q,s[4]);let L=0;for(let i=1;i<r.length;i++)L+=W.metres(r[i-1],r[i]);const off=s[4].some(o=>1)?m-L:0;n++;const gap=Math.abs(m-L-q[2]-Math.min(...s[4].map(o=>o[2])));worst=Math.max(worst,gap);assert(off>-25&&off<q[2]+Math.max(...s[4].map(o=>o[2]))+25,`${s[0]} to ${p[0]}: measured ${m|0} m, drawn ${L|0} m`)}}
+console.log(n,"walks drawn, all as long as measured. Largest rounding gap",worst.toFixed(0)+" m");

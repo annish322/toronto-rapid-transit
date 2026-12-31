@@ -59,3 +59,15 @@ export function streets(N,d,limits,origin){
  return out}
 export const slug=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 export const mins=m=>Math.max(1,Math.ceil(m/SPEED));
+// The shortest walk itself, as grid points from the start to a snapped place, or to corner v when s is a number.
+// It follows the distances from reach() back downhill, so it needs no second search.
+export function route(N,d,s,origin){
+ const part=(e,f,t)=>{const l=line(N,e),L=[0];for(let i=1;i<l.length;i++)L.push(L[i-1]+metres(l[i-1],l[i]));const T=L[L.length-1]||1e-6,at=u=>{const g=u*T;let i=1;while(i<l.length-1&&L[i]<g)i++;const k=(g-L[i-1])/((L[i]-L[i-1])||1e-6);return[l[i-1][0]+(l[i][0]-l[i-1][0])*k,l[i-1][1]+(l[i][1]-l[i-1][1])*k]},a=Math.min(f,t),b=Math.max(f,t),r=[at(a),...l.filter((_,i)=>L[i]>a*T+.01&&L[i]<b*T-.01),at(b)];return f<=t?r:r.reverse()};
+ let v,out=[];
+ if(typeof s==="number")v=s;else{for(const o of origin||[])if(o[0]===s[0]&&o[2]+s[2]+N.len[s[0]]*Math.abs(o[1]-s[1])/255<=Math.min(...ends(N,s).map(([w,k])=>d[w]+k)))return part(s[0],o[1]/255,s[1]/255);
+  const E=ends(N,s),i=d[E[0][0]]+E[0][1]<=d[E[1][0]]+E[1][1]?0:1;v=E[i][0];out=part(s[0],i,s[1]/255)}
+ if(!(d[v]<Infinity))return null;
+ for(let n=0;n<4000;n++){let b=-1,w=-1;for(let i=N.head[v];i<N.head[v+1];i++){const e=N.adj[i],q=N.a[e]===v?N.b[e]:N.a[e];if(q!==v&&Math.abs(d[q]+N.len[e]-d[v])<.02&&d[q]<d[v]){b=e;w=q;break}}
+  if(b<0)break;out=[...part(b,N.a[b]===w?0:1,N.a[b]===w?1:0),...out];v=w}
+ for(const o of origin||[]){const E=ends(N,o),i=E.findIndex(([w,k])=>w===v&&Math.abs(k-d[v])<.02);if(i>=0){out=[...part(o[0],o[1]/255,i),...out];break}}
+ return out.length?out:[[N.x[v],N.y[v]]]}

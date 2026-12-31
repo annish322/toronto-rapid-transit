@@ -1,6 +1,6 @@
 // Tabs and the small map on station and neighbourhood pages. Without JavaScript every section simply shows, one after another.
-import {makeMap,whenSeen,box,css,esc,fmt,FC,FT} from "./map.js?v=20261230a";
-import {data,STG} from "./panel.js?v=20261230a";
+import {makeMap,whenSeen,box,css,esc,fmt,FC,FT} from "./map.js?v=20261231a";
+import {data,STG} from "./panel.js?v=20261231a";
 const bar=document.querySelector("#tabs"),secs=[...document.querySelectorAll("[data-tab]")];
 if(bar&&secs.length){
  bar.innerHTML=secs.map(s=>`<button type="button" role="tab" id="t-${s.id}" aria-controls="${s.id}">${esc(s.dataset.tab)}</button>`).join("");bar.setAttribute("role","tablist");bar.hidden=false;
@@ -9,8 +9,14 @@ if(bar&&secs.length){
  btn.forEach((b,i)=>{b.onclick=()=>pick(i,{url:1,top:1});b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1,Home:-i,End:-1-i}[e.key];if(d!==undefined){e.preventDefault();pick((i+d+btn.length)%btn.length,{url:1,focus:1})}}});
  const read=()=>{const i=secs.findIndex(s=>"#"+s.id===location.hash);pick(Math.max(0,i))};read();addEventListener("hashchange",read);
  addEventListener("beforeprint",()=>secs.forEach(s=>s.hidden=false));addEventListener("afterprint",read)}
-if(document.querySelector(".tn[data-o]"))import("./then.js?v=20261230a");
+if(document.querySelector(".tn[data-o]"))import("./then.js?v=20261231a");
 document.querySelectorAll("[data-gal]").forEach(g=>{const b=g.querySelector(".galb");if(!b)return;b.hidden=false;b.onclick=e=>{const t=e.target.closest("button");if(!t)return;b.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===t));g.querySelectorAll("li").forEach(l=>l.hidden=t.dataset.c!==""&&l.dataset.c!==t.dataset.c)}});
+// every project near a station, by distance and status
+const dvf=document.querySelector("#dvf");
+if(dvf){const A=JSON.parse(document.querySelector("#dvd").textContent),L=document.querySelector("#dvl"),B=document.querySelector("#dvm"),S=["Under review","Approved or in progress","Built"];let n=10;
+ const draw=()=>{const m=+dvf.m.value,s=dvf.s.value,v=A.filter(x=>x[4]<=m&&(s===""||x[3]===+s)),h=v.filter(x=>x[3]<2).reduce((t,x)=>t+x[1],0);document.querySelector("#dvn").textContent=v.length?`${fmt(v.length)} ${v.length===1?"project":"projects"}${h?`, with ${fmt(h)} homes not yet built`:""}`:"None at this distance and status.";
+  L.innerHTML=v.slice(0,n).map(x=>`<li><a href="../development/#p=${encodeURIComponent(x[5])}">${esc(x[0])}</a><span>${x[1]?fmt(x[1])+" homes":"No homes"}${x[2]?`, ${x[2]} storeys`:""}</span><small>${S[x[3]]}, ${Math.max(1,Math.round(x[4]/80))} min walk${x[3]<2?`. <a href="../#home/project/${encodeURIComponent(x[5])}">See it in 3D</a>`:""}</small></li>`).join("");B.hidden=v.length<=n};
+ dvf.onchange=()=>{n=10;draw()};B.onclick=()=>{const k=n;n+=20;draw();L.children[k]?.querySelector("a").focus()};draw()}
 const el=document.querySelector("#pmap");
 if(el)whenSeen(el,async()=>{const q=JSON.parse(document.querySelector("#pdata").textContent),M=await makeMap(el,{infra:true,label:"Map of "+q.n,map:{center:q.ll,zoom:14.3}});if(!M)return;const m=M.map,tip=document.querySelector("#ptip"),say=tip.innerHTML,txt=css("--text"),pan=css("--panel");
  let D;try{D=await data()}catch(_){return}
