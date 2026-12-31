@@ -3,7 +3,7 @@ import fs from "fs";import path from "path";import * as W from "../assets/walk.j
 import {MT,PRE,percentiles,rankAreas} from "../assets/score.js";import {ISSUES} from "./updates.mjs";
 // ENQUIRY_POST: the https address of a form service that accepts a normal form post (fields name, organisation, email, type, message). Set it and business/enquiry.html starts sending.
 // Empty means the form says it does not send yet and lets people save or copy what they wrote. REPORT_LINK: a checkout link for the Location Report.
-const ENQUIRY_POST="",REPORT_LINK="";
+const ENQUIRY_POST="https://formspree.io/f/xpprnkrk",REPORT_LINK="";
 const ASK=[["dataset","Station Area Dataset"],["report","Location Report"],["screen","Custom site screen"],["media","Media or research"],["correction","Correction to the data"],["other","Something else"]];
 const TYPE=["","Homes only","Homes with shops, offices or other space","No homes"];
 export function pages({R,D,N,F,HB,X,Z,XD,INFO,SR,SA,CAT,find,shell,write,crumbs,esc,fmt,pl,and,pc,ord,bul,linesOf,hoodAt,HOW,ASOF,SITE}){
@@ -130,11 +130,12 @@ function enquiry(){
  body:`<main class="pg"><p class="crumb"><a href="../">Home</a> / <a href="./">Business</a> / Enquiry</p><h1>Business enquiry</h1><p class="dek">For the dataset, location reports, a custom site screen, media use or a correction.</p>
 <div class="enqg"><div>${on?"":`<div class="note"><h2>This form does not send yet</h2><p>This site cannot receive enquiries yet, and it has no other contact address. You can write your enquiry now and keep a copy. Nothing you type leaves your device.</p></div>`}
 <div id="enqe" class="esum" role="alert" tabindex="-1" hidden></div>
-<form id="enqf" data-live="${on?1:0}"${on?` method="post" action="${esc(ENQUIRY_POST)}"`:""}><p class="nt">Every field is required.</p>
+<form id="enqf" data-live="${on?1:0}"${on?` method="post" action="${esc(ENQUIRY_POST)}"`:""}>${on?`<input type="hidden" name="subject" value="Toronto Rapid Transit Explorer: {{ type }}"><div hidden><label>Leave this empty<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>`:""}<p class="nt">Every field is required.</p>
 ${fld("name","Name",inp("text","name"))}${fld("organisation","Organisation",inp("text","organization"))}${fld("email","Email",inp("email","email"))}
 ${fld("type","Type of enquiry",a=>`<select ${a}><option value="">Choose one</option>${ASK.map(([k,t])=>`<option data-k="${k}">${t}</option>`).join("")}</select>`)}
 ${fld("message","Description of requirements",a=>`<textarea ${a} rows="7"></textarea>`,"Stations or addresses, what you are deciding, and when you need it.")}
-<div class="acts">${on?'<button class="btn">Send enquiry</button>':'<button class="btn needjs" hidden>Save as a text file</button><button type="button" class="btn alt needjs" id="enqc" hidden>Copy the text</button>'}</div>${on?"":'<noscript><p>Saving a copy needs JavaScript.</p></noscript>'}<p id="enqs" role="status"></p></form></div>
+${on?`<p class="nt">Your enquiry goes to the person who runs this site through Formspree, a form service. Read <a href="https://formspree.io/legal/privacy-policy/">Formspree’s privacy policy</a>.</p>`:""}
+<div class="acts">${on?'<button class="btn" id="enqb">Send enquiry</button><button type="button" class="btn alt" id="enqk" hidden>Save a copy</button>':'<button class="btn needjs" hidden>Save as a text file</button><button type="button" class="btn alt needjs" id="enqc" hidden>Copy the text</button>'}</div>${on?"":'<noscript><p>Saving a copy needs JavaScript.</p></noscript>'}<p id="enqs" role="status"></p></form><div id="enqd" class="note" tabindex="-1" hidden></div></div>
 <aside><h2>What helps us answer</h2><ul class="cks"><li>The stations or street addresses you are comparing</li><li>The kind of site: shop, office, housing, advertising</li><li>The measures that matter most to you</li><li>The format your team works in</li></ul>
 <h2>Free to use now</h2><ul class="cks"><li><a href="./#rank">Rank 107 station areas</a> with your own weights and download the result</li><li><a href="../#report/Union">Make an area report</a> for any station or neighbourhood</li><li><a href="../assets/sample-location-report.pdf">See a sample Location Report</a> (PDF)</li><li><a href="../about/">Check sources and methods</a></li></ul></aside></div></main>`}))}
 
