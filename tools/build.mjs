@@ -1,12 +1,12 @@
 // Generates the station, neighbourhood and index pages from data/*.  Run: node tools/build.mjs
 import fs from "fs";import path from "path";import zlib from "zlib";import {fileURLToPath} from "url";
-import * as W from "../assets/walk.js";import vm from "vm";import {make} from "./sections.mjs";import {growth} from "./growth.mjs";import {research} from "./research.mjs";import {pages as extraPages} from "./pages.mjs";
+import * as W from "../assets/walk.js";import vm from "vm";import {make} from "./sections.mjs";import {growth} from "./growth.mjs";import {research} from "./research.mjs";import {pages as extraPages} from "./pages.mjs";import {more,stationExtra} from "./more.mjs";
 const R=path.join(path.dirname(fileURLToPath(import.meta.url)),".."),rd=f=>fs.readFileSync(path.join(R,f),"utf8");
 // a figure with its label, a row of them, and the block that place.js turns into a map
 const cards=a=>`<dl class="cds">${a.filter(x=>x&&x[1]!==null&&x[1]!==undefined&&x[1]!=="").map(([t,v,s])=>`<div><dt>${t}</dt><dd>${v}${s?`<small>${s}</small>`:""}</dd></div>`).join("")}</dl>`,tab=(id,t,h)=>`<section id="${id}" data-tab="${t}">${h}</section>`;
 const pmap=(o,note)=>`<div class="mapbox"><div id="pmap"></div></div><script type="application/json" id="pdata">${JSON.stringify(o).replace(/</g,"\\u003c")}</script><p class="nt" id="ptip" role="status">${note}</p>`;
 const TTCP=JSON.parse(fs.readFileSync(new URL("ttc-pages.json",import.meta.url),"utf8")),RIDE="https://cdn.ttc.ca/-/media/Project/TTC/DevProto/Documents/Home/Transparency-and-accountability/Subway-Ridership-20232024.pdf?rev=4424b4bf53e443bd85031beab56649b7";
-const SITE="https://annish322.github.io/toronto-rapid-transit/",ASOF="December 24, 2026",VER="20261227b";
+const SITE="https://annish322.github.io/toronto-rapid-transit/",ASOF="December 24, 2026",VER="20261229a";
 const raw=zlib.gunzipSync(fs.readFileSync(path.join(R,"data/streets.bin"))),N=W.parse(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length));
 const D=JSON.parse(rd("data/places.json")),F=JSON.parse(rd("tools/site-facts.json")),src=rd("index.html"),con=n=>src.match(new RegExp(n+"=`([^`]*)`"))[1];
 const {slug,metres:dist,SPEED,ends}=W,esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"),fmt=n=>Math.round(n).toLocaleString("en-CA"),pl=(n,a,b=a+"s")=>`${fmt(n)} ${n===1?a:b}`;
@@ -20,7 +20,8 @@ const cn=n=>{const i=src.search(new RegExp("\\b"+n+"=\\{")),a=src.indexOf("{",i)
 fs.writeFileSync(path.join(R,"data/rail.json"),JSON.stringify({ttc:cn("RAIL"),go:cn("GORAIL")}));
 
 const CAT={g:["Supermarkets","supermarket"],p:["Pharmacies","pharmacy","pharmacies"],s:["Public schools","public school"],k:["Licensed child care centres","licensed child care centre"],l:["Libraries","library","libraries"],r:["Parks","park"],c:["City recreation sites","City recreation site"],h:["Acute care hospitals","acute care hospital"],u:["College and university sites","college or university site"],m:["Shopping centres","shopping centre"]};
-const inR=(p,g)=>{let r=false;for(let i=0,j=g.length-1;i<g.length;j=i++)if((g[i][1]>p[1])!==(g[j][1]>p[1])&&p[0]<(g[j][0]-g[i][0])*(p[1]-g[i][1])/(g[j][1]-g[i][1])+g[i][0])r=!r;return r};
+const BB=new WeakMap(),bb=g=>{let b=BB.get(g);if(!b){const x=g.map(q=>q[0]),y=g.map(q=>q[1]);BB.set(g,b=[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)])}return b};
+const inR=(p,g)=>{const b=bb(g);if(p[0]<b[0]||p[0]>b[2]||p[1]<b[1]||p[1]>b[3])return false;let r=false;for(let i=0,j=g.length-1;i<g.length;j=i++)if((g[i][1]>p[1])!==(g[j][1]>p[1])&&p[0]<(g[j][0]-g[i][0])*(p[1]-g[i][1])/(g[j][1]-g[i][1])+g[i][0])r=!r;return r};
 const find=(d,o,max)=>{const out={};for(const k in CAT)out[k]=(k==="r"?D.PK.map(p=>[p[0],W.toPark(d,p[4]),p]):D.PL[k].map(p=>[p[0],W.to(N,d,p.slice(3,6),o),p])).filter(p=>p[1]<=max).sort((a,b)=>a[1]-b[1]);
  out.r=out.r.filter((p,i,a)=>a.findIndex(q=>q[0]===p[0])===i);
  out.d=D.PL.d.map(p=>[p[0],W.to(N,d,p.slice(3,6),o),p]).filter(p=>p[1]<=max).sort((a,b)=>b[2][6]-a[2][6]);
@@ -30,14 +31,16 @@ const find=(d,o,max)=>{const out={};for(const k in CAT)out[k]=(k==="r"?D.PK.map(
 // ---- page shell ----
 const LOGO=`<svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#da291c"/><path d="M7 24 L13 12 L19 20 L27 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="24" r="2.6" fill="#fff"/><circle cx="27" cy="8" r="2.6" fill="#fff"/></svg>`;
 // Seven sections. The second row lists the pages inside the open one. index.html gets the same two rows further down.
+// Older pages still name the section they were written for; secOf puts them in today's.
 const NAV=[
- ["Explore","#home/3d",[["3D city","#home/3d"],["Walking explorer","#area"],["Network map","#explore"],["Trip explorer","#explore/trip"],["Compare places","compare/"]]],
- ["Stations","stations/",[["Station directory","stations/"],["Compare stations","compare/#s="]]],
+ ["Explore","#home/3d",[["3D city","#home/3d"],["Guided tours","tours/"],["Future Toronto","#home/future/1"],["Walking explorer","#area"],["Network map","#explore"],["Discover","discover/"],["Compare places","compare/"],["Saved places","discover/saved.html"]]],
+ ["Transit","transit/",[["Overview","transit/"],["Stations","stations/"],["Projects","infrastructure/"],["How often it comes","transit/service.html"],["Delays","transit/delays.html"],["Travel times","research/travel-time.html"],["Trip explorer","#explore/trip"],["Vehicles","transit/fleet.html"]]],
  ["Neighbourhoods","neighbourhoods/",[["Neighbourhood directory","neighbourhoods/"],["Compare neighbourhoods","compare/#n="],["Field guides","guides/"]]],
- ["Development","development/",[["Project database","development/"],["Largest projects","development/large.html"],["Homes by station","stations/#homes"],["Homes by neighbourhood","neighbourhoods/#homes"]]],
- ["Transit projects","infrastructure/",[["All projects","infrastructure/"],["Subway","infrastructure/#subway"],["Light rail","infrastructure/#lrt"],["GO Transit","infrastructure/#go"],["Station renovations","infrastructure/#station"]]],
- ["Research","research/",[["Overview","research/"],["Travel-time map","research/travel-time.html"],["Then and now","research/then-and-now.html"],["Timeline","research/timeline.html"],["Findings","research/findings.html"],["Stories","stories/"],["Monthly update","updates/"],["Sources and methods","about/"]]],
- ["Business","business/",[["Station Area Intelligence","business/"],["Products","business/#products"],["Enquiry","business/enquiry.html"],["Free area report","#report/Union"],["Website card","partners/"]]]];
+ ["Development","development/",[["Project database","development/"],["Largest projects","development/large.html"],["Building permits issued","development/construction.html"],["Compare projects","development/compare.html"],["Homes by station","stations/#homes"],["Homes by neighbourhood","neighbourhoods/#homes"]]],
+ ["History","history/",[["Overview","history/"],["Unbuilt Toronto","history/unbuilt.html"],["Then and now","research/then-and-now.html"],["Timeline","research/timeline.html"],["Stories","stories/"]]],
+ ["Research","research/",[["Overview","research/"],["Findings","research/findings.html"],["Articles","research/articles.html"],["Glossary","research/glossary.html"],["Monthly update","updates/"],["Sources and methods","about/"]]],
+ ["Business","business/",[["Station Area Intelligence","business/"],["Products","business/#products"],["Datasets","business/datasets.html"],["Enquiry","business/enquiry.html"],["Free area report","#report/Union"],["Website card","partners/"]]]];
+const secOf=o=>/^(stories\/|research\/(then-and-now|timeline))/.test(o.url)?"History":/^research\/travel-time/.test(o.url)?"Transit":{Stations:"Transit","Transit projects":"Transit"}[o.nav]||o.nav;
 const navH=(up,sec,url)=>`<nav id="nav" aria-label="Main">${NAV.map(([t,h])=>`<a href="${up}${h}" data-sec="${t}"${sec===t?' aria-current="page"':""}>${t}</a>`).join("")}</nav>`;
 const subH=(up,sec,url)=>{const n=NAV.find(x=>x[0]===sec);return n?`<nav class="sub" aria-label="${sec}">${n[2].map(([t,h])=>`<a href="${up}${h}"${h===url?' aria-current="page"':""}>${t}</a>`).join("")}</nav>`:""};
 const FOOT=src.match(/<footer class="foot">[\s\S]*?<\/footer>/)[0]; // the same footer as index.html
@@ -62,10 +65,10 @@ ${o.ld?`<script type="application/ld+json">${JSON.stringify(o.ld).replace(/</g,"
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><a class="brand" href="${up}">${LOGO}<span>Toronto Rapid<br>Transit Explorer</span></a><button class="nb" id="nb" type="button" aria-expanded="false" aria-controls="nav" hidden>Menu</button>${navH(up,o.nav,o.url)}<div class="hs"><input id="hq" type="text" role="combobox" aria-label="Search stations, places, addresses and projects" aria-expanded="false" aria-controls="hq-l" autocomplete="off" spellcheck="false" placeholder="Search the city"><ul class="srl" id="hq-l" role="listbox" hidden></ul></div></header>${subH(up,o.nav,o.url)}
+<header class="top"><a class="brand" href="${up}">${LOGO}<span>Toronto Rapid<br>Transit Explorer</span></a><button class="nb" id="nb" type="button" aria-expanded="false" aria-controls="nav" hidden>Menu</button>${navH(up,secOf(o),o.url)}<div class="hs"><input id="hq" type="text" role="combobox" aria-label="Search stations, places, addresses and projects" aria-expanded="false" aria-controls="hq-l" autocomplete="off" spellcheck="false" placeholder="Search the city"><ul class="srl" id="hq-l" role="listbox" hidden></ul></div></header>${subH(up,secOf(o),o.url)}
 <script>{const b=document.getElementById("nb"),n=document.getElementById("nav");b.hidden=false;document.documentElement.classList.add("js");b.onclick=()=>b.setAttribute("aria-expanded",n.classList.toggle("open"))}</script>
 ${o.body.replace("<main",'<main id="main"')}
-<script type="module" src="${up}assets/search.js?v=${VER}"></script><script type="module" src="${up}assets/motion.js?v=${VER}"></script>${o.js?`<script type="module" src="${up}assets/${o.js}.js?v=${VER}"></script>`:""}
+<script type="module" src="${up}assets/search.js?v=${VER}"></script><script type="module" src="${up}assets/motion.js?v=${VER}"></script><script type="module" src="${up}assets/saved.js?v=${VER}"></script>${o.js?`<script type="module" src="${up}assets/${o.js}.js?v=${VER}"></script>`:""}
 ${o.bare?"":`<section class="ft" aria-label="Sources"><div><p>${o.src||""} Contains information licensed under the Open Government Licence – Toronto. Supermarkets, pharmacies, shopping centres, hospitals and some station entrances: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Data retrieved ${ASOF}.</p></div></section>${FOOT.replace(/href="(?!https?:)/g,'href="'+up)}`}
 </body>
 </html>
@@ -143,6 +146,7 @@ ${hx.shops}
 ${tab("history","Then and now",Z.history(h))}</main>`}))}
 
 // ---- station pages ----
+const SX=stationExtra({R,esc,fmt,pl});
 const all=[...new Set(Object.values(F.L).flatMap(l=>l.s))],SAR=Object.fromEntries(con("SA").split(";").map(r=>{const a=r.split("|");return[a[0],a]}));
 const OPEN=(k,n)=>{const o=F.OP[k+"|"+n];return o?`Line ${k} opened here in ${o[0]} as part of ${o[1]}.`:k==="5"?"Line 5 opened here on February 8, 2026.":k==="6"?"Line 6 opened here on December 7, 2025.":""};
 const strip=h=>String(h||"").replace(/<[^>]+>/g,"");
@@ -180,6 +184,7 @@ ${sx.history}`)}
 ${tab("layout","Getting Around the Station",`${sx.layout}${sx.facilities}`)}
 ${tab("transit","Transit Connections",`${trans||X.outside(n)}${XD[n]?.up?`<p>UP Express trains to Pearson Airport stop here or a short walk away.</p>`:""}
 <h2>Next stops</h2><ul>${prev.map(([k,x,y])=>`<li>${bul(k)}${[x,y].filter(Boolean).map(z=>`<a href="${slug(z)}.html">${esc(z)}</a>`).join(" and ")}</li>`).join("")}</ul>
+${SX(n,ls,q0?q0.rts:[],XD[n].ll)}
 ${sx.infra}`)}
 ${s?tab("neighbourhood","Neighbourhood",`${XD[n].lm.length?`<h2>Nearby landmarks</h2>${X.lmCards(XD[n].lm)}`:""}<h2>On foot</h2>${walk}
 ${sx.shops}${h?`<p><a href="../neighbourhoods/${h.slug}.html">More about ${esc(h.n)}</a></p>`:""}`):""}
@@ -190,10 +195,11 @@ XD=X.exploreData(n=>INFO.get(n));X.photoData();PG.forEach(f=>f())
 // ---- directories, sections and tools ----
 SR.sort((a,b)=>a[0].localeCompare(b[0]));const SA2=con("SA").split(";").map(r=>{const a=r.split("|");if(a[3]===""||a[3]===undefined)return r;const p=W.grid(+a[2],+a[1]),x=D.PL.d.filter(q=>dist(p,[q[1],q[2]])<=800);a[8]=x.length;a[9]=x.reduce((s,q)=>s+q[6],0);return a.join("|")}).join(";"); // homes within an 800 m straight-line circle, as the business page states
 X.infraPages();X.devPage(Z.PM);X.researchPage(X.comparePage(s=>INFO.get(s[0])));Z.pages();X.save();const HOME=extraPages({R,D,N,F,HB,X,Z,XD,INFO,SR,SA:SA2,CAT,find,shell,write,crumbs,esc,fmt,pl,and,pc,ord,bul,linesOf,hoodAt,HOW,ASOF,SITE});growth({src,R,F,X,shell,write,crumbs,esc,fmt,slug,SITE,VER,opened:(k,y)=>Object.keys(F.OP).filter(q=>q.startsWith(k+"|")&&F.OP[q][0]===y).map(q=>q.slice(2))});
+more({R,D,N,F,HB,X,Z,XD,SR,HOME,shell,write,crumbs,esc,fmt,pl,and,ord,bul,hoodAt,cards,tab,SITE});
 fs.writeFileSync(path.join(R,"areas.html"),`<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><title>Toronto neighbourhoods and stations</title><link rel="canonical" href="${SITE}neighbourhoods/"><meta http-equiv="refresh" content="0;url=neighbourhoods/"></head><body><p>This page moved. See <a href="neighbourhoods/">neighbourhoods</a> or <a href="stations/">stations</a>.</p></body></html>\n`);
 fs.writeFileSync(path.join(R,"sitemap.xml"),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["",...pages].map(u=>`<url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 
 // ---- keep index.html on the same menus, figures and versions ----
-for(const f of ["dev","infra","compare","place","panel","network","search","access","then","timeline","business"]){const q=path.join(R,"assets",f+".js");fs.writeFileSync(q,fs.readFileSync(q,"utf8").replace(/(map|panel|then|aerial|reach|walk|score)\.js\?v=\w+/g,"$1.js?v="+VER))}
+for(const f of ["dev","infra","compare","place","panel","network","search","access","then","timeline","business","unbuilt","service","devcompare","discover","collection"]){const q=path.join(R,"assets",f+".js");fs.writeFileSync(q,fs.readFileSync(q,"utf8").replace(/(map|panel|then|aerial|reach|walk|score)\.js\?v=\w+/g,"$1.js?v="+VER))}
 fs.writeFileSync(path.join(R,"index.html"),src.replace(/(search\.js|motion\.js|motion\.css)\?v=\w+/g,"$1?v="+VER).replace(/explore\.json\?v=\w+/,"explore.json?v="+VER).replace(/const AVER="\w+"/,`const AVER="${VER}"`).replace(/<nav id="nav"[\s\S]*?<\/nav>/,()=>navH("","","")).replace(/<!--sub-->[\s\S]*?<!--\/sub-->/,()=>`<!--sub-->${NAV.map(x=>subH("",x[0],"").replace("<nav ",`<nav hidden data-sec="${x[0]}" `)).join("")}<!--/sub-->`).replace(/const SA=`[^`]*`/,()=>"const SA=`"+SA2+"`").replace(/<!--at:(\w+)-->[\s\S]*?<!--\/at-->/g,(_,k)=>{if(!(k in HOME))throw new Error("no home block "+k);return `<!--at:${k}-->${HOME[k]}<!--/at-->`}));
 console.log(pages.length,"pages");if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(HB.map(h=>({n:h.n,...h.sh,homes:h.homes,nodes:h.nodes.length}))));

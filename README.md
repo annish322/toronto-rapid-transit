@@ -16,6 +16,9 @@ Run these in order:
    - `node tools/access.mjs` works out how many residents are within 30 and 45 minutes of each neighbourhood, today and with each line being built (`tools/access.json`). Assumed speeds for new lines are `ASSUME` in `assets/reach.js`.
    - `node tools/profiles.mjs` reads the City's neighbourhood profiles for 2001 to 2021 (`tools/profiles.json`).
    - `node tools/permits.mjs` matches approved projects with active building permits (`tools/permits.json`). Run it after step 2.
+   - `node tools/service.mjs <ttc gtfs.zip> <weekday> <Saturday> <Sunday>` writes `data/service.json`, how often every route comes. Run it when the TTC changes its schedule, about every six weeks, and update the dates in `tools/more.mjs` and `tools/about.html`.
+   - `node tools/delays.mjs <subway.csv> <lrt.csv> <last month>` writes `tools/delays.json` from the TTC delay logs. Update the months named in `tools/more.mjs` and `tools/about.html`.
+   - `node tools/whatif.mjs` works out travel times with each unbuilt line and writes `tools/whatif.json`. Run it after `data/net.json` changes.
 6. `node tools/build.mjs` generates every page in `stations/`, `neighbourhoods/`, `development/`, `infrastructure/`, `compare/`, `research/`, `guides/`, `stories/`, `updates/`, `partners/`, `business/` and `about/`, `404.html`, the sitemap, the search list, the map data, and the menus and homes figures in `index.html`.
 7. `node tools/check.mjs` checks the finished pages: totals that should agree, links, page titles and the sitemap. It changes nothing.
 
@@ -40,6 +43,12 @@ Transit project status, dates and sources are written by hand in `tools/infra.mj
 ## The 3D city
 
 `city/` holds the buildings of the 3D explorer, made once a year from the City's 3D Massing model. [tools/city3d/README.md](tools/city3d/README.md) explains the source and its limits, the audit behind the December 2026 rebuild, the file format, measurements and how to rebuild it.
+
+## History, tours, vehicles, glossary and articles
+
+`tools/more.mjs` makes these pages. The content is in plain lists, one entry each: `tools/unbuilt.mjs` (cancelled plans), `tools/tours.mjs` (guided tours), `tools/fleet.mjs` (vehicles), `tools/glossary.mjs` and `tools/articles.mjs`. Copy an entry to add one. Every entry needs a source, and `""` means unknown, which the page shows as "Data unavailable".
+
+Links into the 3D map: `#home/tour/<tour>/<stop>` and `#home/future/<1 to 4>`.
 
 ## Neighbourhood research
 
