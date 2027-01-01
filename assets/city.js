@@ -2,9 +2,9 @@
 // Buildings come in three levels of detail that dissolve into each other: a = tall and large buildings, always in memory;
 // b = every building, plain; c = every building with its roof. city-land.js draws ground, trees and water. The map keeps
 // the streets, transit and labels.
-import { land, HAZE } from "./city-land.js?v=20261231h";
-import { marker } from "./city-mark.js?v=20261231h";
-import { table } from "./city-styles.js?v=20261231h";
+import { land, HAZE } from "./city-land.js?v=20270101a";
+import { marker } from "./city-mark.js?v=20270101a";
+import { table } from "./city-styles.js?v=20270101a";
 const C = 40075016.685578488, K = Math.cos(43.7 * Math.PI / 180), MM = 1 / (C * K); // one metre in the map's 0..1 square
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const mX = lng => lng / 360 + 0.5, mY = lat => 0.5 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / (2 * Math.PI);
@@ -102,7 +102,7 @@ void main(){
  L+=spec*sunC*pow(max(dot(reflect(-sun,n),v),0.),70.)*S*.45;
  // a soft shoulder, so sunlit pale walls keep their colour
  L=mix(L,(L*(1.+L*.18))/(1.+L*.3),.85)*1.06;
- if(lit>0.&&!roof&&win>0.){bool work=kd>127.5&&kd<148.5||kd>73.5&&kd<83.5||kd==44.||kd==45.;float on=step(work?.62:.68,hs((work?vec2(floor(cell.x/5.),cell.y):cell)*1.7+s*37.)),far=smoothstep(.3,1.1,max(fwidth(q.z)/3.3,.0));on=mix(on,.32,far);L+=win*on*lit*mix(vec3(.98,.72,.38),vec3(.86,.88,.86),work?.8:step(.78,hs(cell+3.1)))*(gl>.5?.62:.78)*mix(1.,2.1,far);}
+ if(lit>0.&&!roof&&win>0.&&kd!=170.){bool work=kd>127.5&&kd<148.5||kd>73.5&&kd<83.5||kd==44.||kd==45.;float on=step(work?.62:.68,hs((work?vec2(floor(cell.x/5.),cell.y):cell)*1.7+s*37.)),far=smoothstep(.3,1.1,max(fwidth(q.z)/3.3,.0));on=mix(on,.32,far);L+=win*on*lit*mix(vec3(.98,.72,.38),vec3(.86,.88,.86),work?.8:step(.78,hs(cell+3.1)))*(gl>.5?.62:.78)*mix(1.,2.1,far);}
  // one colour for each range of heights, when the height layer is on. The steps are in HEIGHTS below
  if(tint>0.){vec3 t=H<10.?vec3(.86,.85,.82):H<25.?vec3(.93,.80,.55):H<50.?vec3(.93,.62,.36):H<100.?vec3(.82,.36,.32):H<200.?vec3(.55,.20,.42):vec3(.27,.13,.42);L=mix(L,t*(.5+.55*dl*S+.12*n.z)*mix(1.,.55,lit),.86);}
  if(any(lessThan(abs(vec4(bid)-sel),vec4(.5))))L=mix(L,vec3(.85,.14,.1)*(.45+.75*dl*S+.3*n.z),.78);
@@ -314,14 +314,14 @@ export function city(map, base, { phone = false, version = "", air = "day", inde
     return describe(n, id);
   }
   // one building: height, middle, a test for points on it, and a point surely on it
-  function describe(n, id) { const b = id * 4, e = n.ev[id], X = n.cx + (n.box[b] + n.box[b + 2]) / 20 * MM, Y = n.cy - (n.box[b + 1] + n.box[b + 3]) / 20 * MM; return { h: Math.round(n.H[id] / 10), style: n.kind[id], use: n.use[id], useBy: e & 7, look: e >> 3 & 3, year: n.year[id] ? 1800 + n.year[id] : 0, yearBy: e >> 5, ll: [(X - 0.5) * 360, Math.atan(Math.sinh(Math.PI * (1 - 2 * Y))) * 180 / Math.PI], has: l => over(n, id, (mX(l[0]) - n.cx) / MM * 10, (n.cy - mY(l[1])) / MM * 10), inner: insideOf(n, id),
+  function describe(n, id) { const b = id * 4, e = n.ev[id], X = n.cx + (n.box[b] + n.box[b + 2]) / 20 * MM, Y = n.cy - (n.box[b + 1] + n.box[b + 3]) / 20 * MM; return { h: Math.round(n.H[id] / 10), style: n.kind[id], use: n.use[id] & 15, status: n.use[id] >> 4, useBy: e & 7, look: e >> 3 & 3, year: n.year[id] ? 1800 + n.year[id] : 0, yearBy: e >> 5, ll: [(X - 0.5) * 360, Math.atan(Math.sinh(Math.PI * (1 - 2 * Y))) * 180 / Math.PI], has: l => over(n, id, (mX(l[0]) - n.cx) / MM * 10, (n.cy - mY(l[1])) / MM * 10), inner: insideOf(n, id),
     // points spread over the building's floor plan, to measure how much of it lies inside another shape
     spread: () => { const B = n.box, o = []; for (let i = 0; i < 14; i++) for (let j = 0; j < 14; j++) { const x = B[b] + (B[b + 2] - B[b]) * (i + 0.5) / 14, y = B[b + 1] + (B[b + 3] - B[b + 1]) * (j + 0.5) / 14; if (over(n, id, x, y)) o.push([(n.cx + x / 10 * MM - 0.5) * 360, Math.atan(Math.sinh(Math.PI * (1 - 2 * (n.cy - y / 10 * MM)))) * 180 / Math.PI]); } return o; } }; }
   // a point surely on this building, to keep it selected across levels of detail
   function insideOf(n, k) { let best = 0, r = null; for (let t = n.at[k]; t < n.at[k + 1]; t += 3) { const a = n.I[t] * 8, b = n.I[t + 1] * 8, c = n.I[t + 2] * 8, V = n.V, s = Math.abs((V[b] - V[a]) * (V[c + 1] - V[a + 1]) - (V[c] - V[a]) * (V[b + 1] - V[a + 1])); if (s > best) { best = s; r = [(V[a] + V[b] + V[c]) / 3, (V[a + 1] + V[b + 1] + V[c + 1]) / 3]; } } if (!r) return null; const X = n.cx + r[0] / 10 * MM, Y = n.cy - r[1] / 10 * MM; return [(X - 0.5) * 360, Math.atan(Math.sinh(Math.PI * (1 - 2 * Y))) * 180 / Math.PI]; }
 
   return { covers: ll => ix.then(() => hasB.has(Math.floor(mX(ll[0]) * 8192) + "-" + Math.floor(mY(ll[1]) * 8192))), layer, under: under2d, lake, marks, mark, pick, find: ll => find(ll), at(ll) { const f = find(ll); return f && describe(f.n, f.id); }, get marked() { return mk && mk.s.map(s => s.top); }, select(ll) { if (mk) mark(null); sel = ll && [ll]; selV++; map.triggerRepaint(); }, heights(v) { tint = v ? 1 : 0; map.triggerRepaint(); }, light(k) { A = AIR[k]; map.triggerRepaint(); }, alpha(v) { al = v; map.triggerRepaint(); },
-    tallest(ll, r) { let h = 0; const X = mX(ll[0]), Y = mY(ll[1]); for (const n of N.values()) if (n.l !== "a") for (let k = 0; k < n.H.length; k++) if (n.H[k] > h * 10) { const b = k * 4, x = (n.cx - X) / MM + (n.box[b] + n.box[b + 2]) / 20, y = (Y - n.cy) / MM + (n.box[b + 1] + n.box[b + 3]) / 20; if (Math.hypot(x, y) <= r) h = n.H[k] / 10; } return Math.round(h); },
+    tallest(ll, r) { let h = 0; const X = mX(ll[0]), Y = mY(ll[1]); for (const n of N.values()) if (n.l !== "a") for (let k = 0; k < n.H.length; k++) if (n.H[k] > h * 10 && n.use[k] >> 4 !== 1) { const b = k * 4, x = (n.cx - X) / MM + (n.box[b] + n.box[b + 2]) / 20, y = (Y - n.cy) / MM + (n.box[b + 1] + n.box[b + 3]) / 20; if (Math.hypot(x, y) <= r) h = n.H[k] / 10; } return Math.round(h); },
     floor(z) { minZ = z; map.triggerRepaint(); },
     ahead(ll, z, ms) { ahead = { X: mX(ll[0]), Y: mY(ll[1]), z, until: performance.now() + ms + 800 }; map.triggerRepaint(); }, onload(f) { listeners.push(f); }, index: ix,
     retry() { fails.clear(); tries = 0; load0(); map.triggerRepaint(); }, get stats() { return { ...stats, mb: +((bytes + (G ? G.bytes : 0)) / 1048576).toFixed(1), quality: q, why, waiting: ask.size + ready.length, loaded: N.size, failed: fails.size }; }, set quality(v) { q = v; map.triggerRepaint(); } };

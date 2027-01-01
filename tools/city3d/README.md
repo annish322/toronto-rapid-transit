@@ -1,19 +1,34 @@
 # The 3D city
 
-How the 3D explorer works, what was wrong with the one it replaced, and how to rebuild its data.
+How the 3D explorer works, what was wrong with the one it replaced, and how to rebuild its data. [AUDIT.md](AUDIT.md) measures how accurate it is, centre by centre.
 
 ## Source and its limits
 
 City of Toronto, [3D Massing](https://open.toronto.ca/dataset/3d-massing/), multipatch geodatabase, 2026 release (published December 9, 2026). The City refreshes it once a year. Open Government Licence – Toronto.
 
 - Coordinates are Web Mercator (EPSG:3857), heights in metres above sea level.
-- **Heights above ground.** Surveyed buildings start at the ground. City Planning models start 10 m below it, which shows when their base is compared with the buildings next door, so `3-pack.mjs` takes 10 m off 3,721 of them. That gives 553 m for the CN Tower, 223 m for the TD Bank Tower and 239 m for Commerce Court West, the published heights. First Canadian Place comes out at 287 m, 11 m under its published height. `ground.json` corrects 2,008 surveyed buildings whose base is too low, by comparison with the building heights in the City's outline edition of the same release.
-- 443,680 models in 165 layers. About 440,000 are measured buildings, half of them with real roof shapes. 3,422 are detailed models from City Planning, among them the CN Tower, Rogers Centre, City Hall and most of downtown.
+- **Heights above ground.** Surveyed buildings start at the ground. City Planning models start 10 m below it, which shows when their base is compared with the buildings next door, so `3-pack.mjs` takes 10 m, or for some a little less, off 3,748 of them. Where the laser survey of 2023 shows a different depth, the survey decides (206 models). That gives 553 m for the CN Tower, 223 m for the TD Bank Tower and 239 m for Commerce Court West, the published heights. First Canadian Place comes out at 287 m, 11 m under its published height. `ground.json` corrects 2,008 surveyed buildings whose base is too low, by comparison with the building heights in the City's outline edition of the same release.
+- 443,680 models in 165 layers. About 440,000 are measured buildings, half of them with real roof shapes. 3,422 are detailed models from City Planning, among them the CN Tower, Rogers Centre, City Hall and most of downtown. **Those are not all measured, and some are not built yet.** See "Does it stand today?".
 - The City says the model is for illustration only and does not promise that it is complete or up to date. Some places are plain: **BMO Field is a solid block** in the City's data, with no pitch or stands.
-- Models that hold a whole block are cut into the towers that stand apart. 93 models that appear in two layers, and 192 surveyed copies of buildings that also have a detailed model, are dropped. Result: 443,642 buildings.
-- The model has no colours. Walls, windows, balconies, rooftop units and night lights are drawn by `assets/city.js` and are illustration. Each building has one of 124 façade styles, chosen from records where there are any. See "What a building looks like".
+- Models that hold a whole block are cut into the towers that stand apart. 93 models that appear in two layers, and 189 surveyed copies of buildings that also have a detailed model, are dropped. Result, with the towers added from other sources: 443,669 buildings.
+- The model has no colours. Walls, windows, balconies, rooftop units and night lights are drawn by `assets/city.js` and are illustration. Each finished building has one of 124 façade styles, chosen from records where there are any. See "What a building looks like".
 - The ground is flat. Ravines and the Scarborough Bluffs are not raised or cut.
 - Outside Toronto the city covers the map squares (about 3.5 km wide) within 1.6 km of a GO or TTC station. See "Around the stations outside Toronto". Elsewhere there are no buildings.
+
+### Does it stand today?
+
+`status/3-classify.mjs` asks three independent records about each model of 12 m or more: the laser survey of 2023, OpenStreetMap, and the City's active building permits. `status/status.json` keeps the evidence for every model that did not simply stand.
+
+| Status in `city/` | Meaning |
+| --- | --- |
+| 0 | Stands, or measured by a city |
+| 1 | Under construction: planned shape and height, drawn as a bare frame (style 170) |
+| 2 | Finished since the laser survey: shape from plans |
+| 3 | Height estimated from OpenStreetMap |
+| 4 | Not confirmed by any record |
+| 5 | Added by `status/4-towers.mjs`: OpenStreetMap outline, height from the laser survey |
+
+Planned models without a record of a start, and buildings torn down for a site, are left out.
 
 Streets, water, piers and railways come from OpenStreetMap through OpenFreeMap. Street widths are typical metres for each class of street, not surveyed.
 
@@ -34,19 +49,19 @@ The land cover is from 2018, so sites rebuilt since then can show old ground.
 
 ## What a building looks like
 
-The shape of a building is measured. Its walls are not: no open dataset describes façades. So `arch/` gathers what is on record about each building, and `arch/4-classify.mjs` picks a style from `assets/city-styles.js` in this order:
+The shape of nearly every building is measured. Its walls are not: no open dataset describes façades. So `arch/` gathers what is on record about each building, and `arch/4-classify.mjs` picks a style from `assets/city-styles.js` in this order:
 
 1. **A photograph of that building.** 112 buildings in `arch/landmarks.json`, chosen by eye from openly licensed photos on Wikimedia Commons. The file names are in the list. The photos themselves are not in this project
 2. **Its recorded wall material or colour**, from OpenStreetMap or Wikidata
 3. **A likely look** for its use, size and period. The shares in `W` follow what the recorded buildings of each period show: towers of the 1960s and 70s are mostly brick or concrete, towers since 2005 mostly glass
 
-| On record | Buildings of 1,215,938 |
+| On record | Buildings of 1,427,123 |
 | --- | --- |
-| Use | 91,241 |
-| Year, or year of a permit at the address | 113,000 |
-| Façade: photograph, material or colour | 9,108 |
+| Use | 105,733 |
+| Year, or year of a permit at the address | 159,576 |
+| Façade: photograph, material or colour | 9,176 |
 
-Of the 2,535 towers of 45 m or more, 544 have a façade on record (109 photograph, 227 material, 208 colour). **The other 1,991 have a generalized look, and so does nearly every smaller building.** The building card says which it is.
+Of the 2,667 towers of 45 m or more, 554 have a façade on record (109 photograph, 232 material, 213 colour). **The other 2,113 have a generalized look, and so does nearly every smaller building.** The building card says which it is.
 
 | Dataset | Used for | Licence |
 | --- | --- | --- |
@@ -69,7 +84,7 @@ Storeys and window bays are fitted to each wall. A low wall at the foot of a tow
 
 ## Around the stations outside Toronto
 
-52 stations: 50 on GO lines, Highway 407 and Vaughan Metropolitan Centre. 156 new squares, and 41 squares on Toronto's edge that are completed. Toronto's own buildings, trees and ground are not changed by it: packing without `AROUND` gives the same files as before.
+52 stations: 50 on GO lines, Highway 407 and Vaughan Metropolitan Centre. 183 new squares, and 41 squares on Toronto's edge that are completed. 27 of the new ones were added in January 2027 for the rest of downtown Oshawa, Milton and Burlington, and for Bramalea. Toronto's own buildings, trees and ground are not changed by it: packing without `AROUND` gives the same files as before.
 
 | Part | Source | Limits |
 | --- | --- | --- |
@@ -118,7 +133,7 @@ Only what is in view is downloaded, nearest first, and a flight fetches its dest
 
 Gzip, then: number of buildings, then the byte length of six streams, then the streams. All numbers are variable-length integers; signed ones are zigzag coded.
 
-1. For each building: cell (0 to 15), façade style, height, vertex count, triangle count, evidence, year less 1800 (0 if unknown), use. Evidence is where the use comes from (1 OpenStreetMap, 2 permit, 3 registry, 4 Mississauga, 5 zoning), plus 8 × what the façade follows (1 material, 2 colour, 3 photograph), plus 32 × where the year comes from (1 permit, 2 registry, 3 Mississauga, 4 OpenStreetMap, 5 Wikidata, 6 heritage register, no year)
+1. For each building: cell (0 to 15), façade style, height, vertex count, triangle count, evidence, year less 1800 (0 if unknown), use + 16 × status. Evidence is where the use comes from (1 OpenStreetMap, 2 permit, 3 registry, 4 Mississauga, 5 zoning), plus 8 × what the façade follows (1 material, 2 colour, 3 photograph), plus 32 × where the year comes from (1 permit, 2 registry, 3 Mississauga, 4 OpenStreetMap, 5 Wikidata, 6 heritage register, no year)
 2. Its centre, as steps from the one before
 3. to 5. Vertex x, y and z, as steps
 6. Triangle corners, as steps
@@ -158,16 +173,34 @@ node .../around/4-survey-check.mjs, 4-survey-gaps.mjs
 node .../around/5-outlines.mjs
 node .../around/6-raise.mjs 0/4             and 1/4 to 3/4 beside it
 node .../around/9-ground.mjs 0/2            and 1/2
+node .../around/10-nested.mjs 0/4           to 3/4, after the Mississauga steps below
 ```
 
 For Mississauga, download the 3D model (geopackages) and run `MISS=<folder> node 2-shape.mjs` in this folder, move `b1m` to `GTA`, then run `7-mississauga.mjs` and `8-towers.mjs` there. Last, in this folder, after the Toronto steps:
 
 ```
-AROUND=GTA LIST=ARCH/list.v8 node --max-old-space-size=11000 3-pack.mjs
+(the status steps below)
+export AROUND=GTA STATUS=ACC/status.json,ACC/heights.json
+LIST=ARCH/list.v8 node --max-old-space-size=11000 3-pack.mjs
 (the façade steps below)
-AROUND=GTA STYLES=ARCH/styles.v8 node --max-old-space-size=11000 3-pack.mjs
+STYLES=ARCH/styles.v8 node --max-old-space-size=11000 3-pack.mjs
 node 7-around.mjs GTA <copy of city/ as 5-ground.mjs left it>
 cd GTA && node .../8-data.mjs <repo>
+```
+
+### Status
+
+In another folder, `ACC` below, put the City's active building permits as `active.csv`. In `GTA`, run `OUT=lidar_t node .../around/4-survey.mjs <Toronto's squares>`, 6 GB. Then, inside `ACC`:
+
+```
+node .../status/1-osm.mjs                   again until nothing is missing
+node .../status/2-active.mjs
+node .../status/3-classify.mjs <b1> GTA ARCH/addr.json status.json heights.json
+node .../status/5-outside.mjs GTA status.json
+(in this folder) NOTOWERS=1 LIST=ACC/list.v8 node 3-pack.mjs
+node .../status/4-towers.mjs list.v8 GTA
+(in GTA) BY=byt OUT=b1t LIDAR=lidar,lidar_t node .../around/6-raise.mjs 0/1
+(after the last pack) node .../status/6-tallest.mjs ARCH/list.v8 write
 ```
 
 ### Façades

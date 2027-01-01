@@ -1,0 +1,3 @@
+// the City's active building permits for new buildings and demolitions -> active.json. Needs active.csv: "Active Permits" in Toronto's open data, building-permits-active-permits
+import {csv} from "../arch/csv.mjs";import fs from "fs";const o=[];for await(const r of csv("active.csv")){const dm=/demol/i.test(r.PERMIT_TYPE+" "+r.WORK);if((dm||/new building|new houses/i.test(r.PERMIT_TYPE)||/^new building/i.test(r.WORK))&&!/house/i.test(r.PERMIT_TYPE))o.push([dm?"D":"N",r.GEO_ID,r.STREET_NUM,r.STREET_NAME,r.STREET_TYPE,r.STREET_DIRECTION.trim(),r.STATUS.trim(),r.ISSUED_DATE,r.APPLICATION_DATE,r.STRUCTURE_TYPE,r.DESCRIPTION.slice(0,300),r.PERMIT_TYPE])}
+fs.writeFileSync("active.json",JSON.stringify(o));console.log(o.length);

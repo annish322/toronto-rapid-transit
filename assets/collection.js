@@ -1,7 +1,7 @@
 // Saved places and named collections in discover/saved.html. Everything stays in this browser.
 // An entry is {u: page or #home/ view, n: name, c: collection}. A shared link carries the collection's name and its entries:
 // a page as its address, a building or map view as ~view~name.
-import {load,esc} from "./map.js?v=20261231h";
+import {load,esc} from "./map.js?v=20270101a";
 import {read,write,sets,setSets} from "./saved.js?v=20261231a";
 const out=document.querySelector("#sout"),$=s=>out.querySelector(s),UP=new URL("../",import.meta.url).href,PAGE=/^[a-z]+\/[\w-]+$/,VIEW=/^[^<>"~#]{1,160}$/;let N=new Map(),msg="",ren="";
 const kind=u=>u.startsWith("#home/")?/^#home\/project/.test(u)?"Development":/^#home\/point/.test(u)?"Building":/^#home\/3d/.test(u)?"Map view":"Place in 3D":({stations:"Station",neighbourhoods:"Neighbourhood",development:"Development",infrastructure:"Transit project",guides:"Field guide",tours:"Guided tour",history:"Unbuilt plan",stories:"Story",research:"Article"})[u.split("/")[0]]||"Page";

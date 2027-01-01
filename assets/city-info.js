@@ -34,9 +34,16 @@ export function outside(A, ll, h) {
 // The order of the names is fixed by tools/city3d/arch/4-classify.mjs
 const USE = ["", "House", "Semi-detached house", "Townhouse or row house", "Apartments or condominiums", "Offices", "Shops or services", "Industrial", "Institution or public building", "Place of worship", "Hotel", "Mixed use", "Parking", "Other"];
 const BY = ["", "OpenStreetMap", "City of Toronto building permits", "City of Toronto apartment building registry", "City of Mississauga"], YBY = { 2: "City of Toronto apartment building registry", 3: "City of Mississauga", 4: "OpenStreetMap", 5: "Wikidata" };
+// does it stand today? tools/city3d/status decides, from the laser survey of 2023, OpenStreetMap and the City's active permits
+const STATUS = { 1: ["Under construction", "The shape and height are the planned ones, from the City’s 3D model. How far it has risen is not recorded here."],
+  2: ["Finished since the 2023 laser survey", "The shape and height are the planned ones, from the City’s 3D model, not a measurement."],
+  3: ["Height estimated", "It is newer than the survey or model this area is drawn from. Its height is worked out from OpenStreetMap, mostly from the number of storeys."],
+  5: ["Added from a laser survey", "The city’s building data lacks it or shows it much too low. Its outline is from OpenStreetMap and its height was measured from the air."],
+  4: ["Not confirmed", "This shape comes from a City planning model. No other record we checked shows whether it stands."] };
 export function facts(f) {
   const use = f.useBy > 0 && f.useBy < 5 && f.use < 13 && USE[f.use], rows = [use && [f.use < 3 ? "Type" : "Use", use, BY[f.useBy]], f.year && (f.yearBy === 1 ? ["New-building permit at this address", f.year, "City of Toronto building permits"] : YBY[f.yearBy] && ["Built", f.year, YBY[f.yearBy]])].filter(Boolean);
-  return `${rows.map(r => `<p><b>${r[0]}:</b> ${r[1]} <small>(${r[2]})</small></p>`).join("")}<p class="nt">${["The shape is measured, but no record of this building’s materials was found. Its colours and windows are a general look for its likely use, size and age.", "Wall material from OpenStreetMap. The window pattern is generalized.", "Wall colour from OpenStreetMap. The window pattern is generalized.", "Materials and window pattern follow a photograph of this building, simplified."][f.look]}</p>`;
+  const s = STATUS[f.status];
+  return `${s ? `<p><b>Status:</b> ${s[0]}. ${s[1]}</p>` : ""}${rows.map(r => `<p><b>${r[0]}:</b> ${r[1]} <small>(${r[2]})</small></p>`).join("")}<p class="nt">${f.status === 1 ? "Drawn as a bare frame because it is not finished." : [(s ? "N" : "The shape is measured, but n") + "o record of this building’s materials was found. Its colours and windows are a general look for its likely use, size and age.", "Wall material from OpenStreetMap. The window pattern is generalized.", "Wall colour from OpenStreetMap. The window pattern is generalized.", "Materials and window pattern follow a photograph of this building, simplified."][f.look]}</p>`;
 }
 
 // ---- address, zoning and heritage, asked of the City's own map service when a building is chosen ----
