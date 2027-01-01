@@ -1,5 +1,5 @@
 // Filters, order and download for the route frequency table in transit/service.html. Without this file the weekday table still shows.
-import {load,esc} from "./map.js?v=20261231g";
+import {load,esc} from "./map.js?v=20261231h";
 const $=s=>document.querySelector(s),KN={S:"Subway and LRT",C:"Streetcar",X:"Express bus",B:"Bus",N:"Night bus"},DAY=["weekdays","Saturdays","Sundays"];let D,F={q:"",d:0,k:"",o:"",t:0},LIST=[];
 const wait=v=>v===0?"No service":v===-2?"Last trips":v===-3?"First trips":v<0?"One trip":v<10?String(+v.toFixed(1)):String(Math.round(v)),cls=v=>v===0||v<-1?"f0":v<0||v>30?"f5":v<=5?"f1":v<=10?"f2":v<=15?"f3":"f4";
 const clock=m=>{const h=Math.floor(m/60)%24;return`${h%12||12}:${String(m%60).padStart(2,"0")} ${h<12?"am":"pm"}`},nz=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f’'.]/g,"");
