@@ -25,6 +25,7 @@ Run these in order:
    - `node tools/route.test.mjs` checks that walks drawn on the map are as long as the walks measured.
 6. `node tools/build.mjs` generates every page in `stations/`, `neighbourhoods/`, `development/`, `infrastructure/`, `compare/`, `research/`, `guides/`, `stories/`, `updates/`, `partners/`, `business/` and `about/`, `404.html`, the sitemap, the search list, the map data, and the menus and homes figures in `index.html`.
 7. `node tools/check.mjs` checks the finished pages: totals that should agree, links, page titles and the sitemap. It changes nothing.
+8. `node tools/share.mjs` makes the picture shown when a station or neighbourhood page is shared (`assets/share/`). It photographs the site's own 3D city, so serve the site first; the notes at the top of the file say how. It makes only the pictures whose name, figure or outline changed since last time (`tools/share-done.json`). Run step 6 again after adding a place, so its page points to the new picture.
 
 GitHub runs step 6 itself each time `main` changes (`.github/workflows/static.yml`), so the published site is always built from the generators. The generated pages stored in this repository can be older than the ones on the site.
 
