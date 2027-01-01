@@ -1,0 +1,50 @@
+// Which buildings of the City of Toronto's model stand today? The City Planning models in it include towers that are not finished.
+// Three records that do not depend on each other are asked about every building of 12 m or more:
+//   the laser survey of 2023 (is there anything of that height?), OpenStreetMap today (a finished building or a site?), the City's active permits.
+// Standing buildings get a second opinion on their height from the same survey.
+// node 3-classify.mjs <b1> <around> <addr.json> <out.json> [all heights.json]     run in the folder that holds osm/ and active.json
+import fs from "fs";import v8 from "v8";import {lcc} from "../around/lcc.mjs";
+// What the other buildings in the model rest on: the City measured them for this release, so one the older laser survey does not show was built since.
+const HT=[],[B1,AR,ADDR,OUT,ALLH]=process.argv.slice(2),R=20037508.342789244,K=Math.cos(43.7*Math.PI/180),M=(x,y)=>[x/180*R,Math.log(Math.tan(Math.PI/4+y*Math.PI/360))*6378137],ll=(x,y)=>[x/R*180,Math.atan(Math.sinh(y/6378137))*180/Math.PI];
+export const SURVEY=["","2025","2023","2025","2022","2021","2019","2018","2015","2015","2016","2017","2014","2017","2018","2014","2022","2019","2018"];
+const inside=(x,y,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>y)!==(r[j][1]>y)&&x<(r[j][0]-r[i][0])*(y-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c};
+// ---- OpenStreetMap: outlines with what they say of themselves
+const E=new Map();for(const f of fs.readdirSync("osm"))for(const e of JSON.parse(fs.readFileSync("osm/"+f)).elements)if(e.tags?.building||e.tags?.["building:part"]||e.tags?.landuse==="construction")E.set(e.type+"/"+e.id,e);
+const ring=e=>{if(e.type==="way")return e.geometry;const o=e.members?.filter(m=>m.role==="outer"&&m.geometry);if(!o?.length)return null;const r=[...o[0].geometry],rest=o.slice(1),eq=(a,b)=>a.lon===b.lon&&a.lat===b.lat;while(!eq(r[0],r[r.length-1])){const i=rest.findIndex(m=>eq(m.geometry[0],r[r.length-1])||eq(m.geometry[m.geometry.length-1],r[r.length-1]));if(i<0)break;const m=rest.splice(i,1)[0].geometry;r.push(...(eq(m[0],r[r.length-1])?m:[...m].reverse()).slice(1))}return r};
+const num=s=>{const m=/^\s*([\d.]+)\s*(m|ft|')?/.exec(s||"");return m?+m[1]*(m[2]&&m[2]!=="m"?.3048:1):0},Q=120,G=new Map();
+for(const[id,e]of E){const g=ring(e);if(!g||g.length<4)continue;const r=g.map(p=>M(p.lon,p.lat)),t=e.tags,part=!t.building&&!!t["building:part"],o={id,r,part,site:t.building==="construction"||/under construction/i.test(t.name||"")||!t.building&&!part,land:!t.building&&!part,h:num(t.height)||(+t["building:levels"]||0)*3.25,d:(e.timestamp||"").slice(0,10),n:t.name||"",b:[Math.min(...r.map(p=>p[0])),Math.min(...r.map(p=>p[1])),Math.max(...r.map(p=>p[0])),Math.max(...r.map(p=>p[1]))]};for(let x=Math.floor(o.b[0]/Q);x<=Math.floor(o.b[2]/Q);x++)for(let y=Math.floor(o.b[1]/Q);y<=Math.floor(o.b[3]/Q);y++){const k=x*1e6+y;(G.get(k)||G.set(k,[]).get(k)).push(o)}}
+// ---- active permits for new buildings, at their address
+const AD=new Map(JSON.parse(fs.readFileSync(ADDR)).map(a=>[a[0],a])),P=new Map();for(const[k,id,,,,,st,iss,app,type,desc]of JSON.parse(fs.readFileSync("active.json"))){const a=AD.get(id);if(!a||k!=="N")continue;const p=M(a[2],a[3]),q={p,st,iss:iss||"",type,s:+(/(\d+)[ -]*(?:storey|story)/i.exec(desc)||[])[1]||0,a:a[1],ss:[...desc.matchAll(/(\d+)[ -]*(?:storey|story)/gi)].map(m=>+m[1])},c=Math.floor(p[0]/Q)*1e6+Math.floor(p[1]/Q);(P.get(c)||P.set(c,[]).get(c)).push(q)}
+const begun=s=>/inspection|permit issued|revision issued|order complied|extension/i.test(s);
+// ---- the laser survey
+const sq=new Map(),survey=(X,Y)=>{const k=Math.floor((X+R)/(2*R)*8192)+"-"+Math.floor((R-Y)/(2*R)*8192);if(!sq.has(k)){if(sq.size>3)sq.delete(sq.keys().next().value);const f=AR+"/lidar_t/"+k;if(!fs.existsSync(f+".json"))sq.set(k,null);else{const j=JSON.parse(fs.readFileSync(f+".json")),b=fs.readFileSync(f+".bin");sq.set(k,{...j,A:new Int16Array(b.buffer,b.byteOffset,b.length/2),Y:fs.readFileSync(f+".y")})}}return sq.get(k)};
+// the survey found its roof open: Rogers Centre
+const OPEN=new Set(["way/7969701"]);
+const out=[],cnt={};let none=0;const add=k=>cnt[k]=(cnt[k]||0)+1;
+const ALL=fs.readdirSync(B1).flatMap(f=>v8.deserialize(fs.readFileSync(B1+"/"+f))).filter(b=>b.h>=12).sort((a,b)=>Math.floor(a.x/2446)-Math.floor(b.x/2446)||Math.floor(a.y/2446)-Math.floor(b.y/2446));
+for(const b of ALL){const S=survey(b.x,b.y);if(!S){none++;continue}const deep=b.s?10:0; // City Planning models start 10 m below the ground (see 3-pack.mjs); a little too much for a few, which only makes this test kinder
+ // model and survey, cell by cell (1.5 m) over the building's own roof
+ const[V,I]=b.c,c0=ll(b.x,b.y),[e0,n0]=lcc(...c0),d=2e-4,[ex,nx]=lcc(c0[0]+d,c0[1]),[ey,ny]=lcc(c0[0],c0[1]+d),px=M(c0[0]+d,c0[1])[0]*K-b.x*K,py=(M(c0[0],c0[1]+d)[1]-b.y)*K,a1=(ex-e0)/px,a2=(ey-e0)/py,b1=(nx-n0)/px,b2=(ny-n0)/py,cell=Math.max(1.5,Math.sqrt(b.w)/90),Z=new Map();
+ for(let t=0;t<I.length;t+=3){const i=I[t]*3,j=I[t+1]*3,k=I[t+2]*3,ax=V[i]/cell,ay=V[i+1]/cell,bx=V[j]/cell,by=V[j+1]/cell,cx=V[k]/cell,cy=V[k+1]/cell,D=(bx-ax)*(cy-ay)-(cx-ax)*(by-ay);if(Math.abs(D)<1e-4)continue;for(let y=Math.ceil(Math.min(ay,by,cy)-.5);y<=Math.max(ay,by,cy)-.5;y++)for(let x=Math.ceil(Math.min(ax,bx,cx)-.5);x<=Math.max(ax,bx,cx)-.5;x++){const p=x+.5,q=y+.5,u=((bx-p)*(cy-q)-(cx-p)*(by-q))/D,v=((cx-p)*(ay-q)-(ax-p)*(cy-q))/D,w=1-u-v;if(u<-1e-4||v<-1e-4||w<-1e-4)continue;const z=u*V[i+2]+v*V[j+2]+w*V[k+2],c=x*8192+y;if(!(z<=Z.get(c)))Z.set(c,z)}}
+ const zs=[...Z.values()].map(z=>z-deep).sort((a,b)=>a-b);if(zs.length<12)continue;const top=zs[zs.length*.97|0];if(top<11)continue;
+ const gl=[];let ok=0,n=0;const df=[];const ls=[],yr={};for(const[c,z0]of Z){const z=z0-deep,y=((c%8192)+12288)%8192-4096,x=(c-y)/8192,X=(x+.5)*cell,Y=(y+.5)*cell,i=Math.round(e0+a1*X+a2*Y-S.b[0]-.5),j=Math.round(S.b[3]-(n0+b1*X+b2*Y)-.5),m=j*S.w+i;if(i<0||j<0||i>=S.w||j>=S.h||S.A[m]===-32768)continue;const l=S.A[S.w*S.h+m]/20;ls.push(l);yr[S.Y[m]]=(yr[S.Y[m]]||0)+1;if(z>top*.5){n++;if(l>z*.6)ok++;if(l>z*.5)df.push(l-z)}}
+ if(n<8||ls.length<zs.length*.5){add("no survey there");continue}ls.sort((a,b)=>a-b);df.sort((a,b)=>a-b);const lt=ls[ls.length*.97|0],share=ok/n,y=+SURVEY[Object.entries(yr).sort((a,b)=>b[1]-a[1])[0][0]];
+ const rec={x:Math.round(b.x),y:Math.round(b.y),h:+b.h.toFixed(1),s:b.s,raw:+(top+deep).toFixed(1),top:+top.toFixed(1),seen:+lt.toFixed(1),share:+share.toFixed(2),dif:+(df[df.length>>1]||0).toFixed(1),yr:y};
+ const seen=new Set(),on=[];for(let x=Math.floor(b.bb[0]/Q);x<=Math.floor(b.bb[2]/Q);x++)for(let w=Math.floor(b.bb[1]/Q);w<=Math.floor(b.bb[3]/Q);w++)for(const o of G.get(x*1e6+w)||[])if(!seen.has(o)){seen.add(o);if(o.b[0]<b.bb[2]&&o.b[2]>b.bb[0]&&o.b[1]<b.bb[3]&&o.b[3]>b.bb[1])on.push(o)}
+ // share of the tall part of the model that lies in a shape
+ const hi=[...Z].filter(z=>z[1]-deep>top*.5).map(([c])=>{const y=((c%8192)+12288)%8192-4096;return[b.x+((c-y)/8192+.5)*cell/K,b.y+(y+.5)*cell/K]}).filter((_,i,a)=>i%Math.ceil(a.length/60)===0),cov=o=>hi.filter(p=>inside(p[0],p[1],o.r)).length/hi.length;
+ const shut=on.some(o=>OPEN.has(o.id)),site=on.filter(o=>o.site&&cov(o)>.3).sort((a,b)=>a.land-b.land)[0],done=on.filter(o=>!o.site&&!(o.part&&site)&&o.h>=top*.6&&+o.d.slice(0,4)>=y&&cov(o)>.25).sort((a,b)=>b.h-a.h)[0];
+ const per=[];for(let x=Math.floor(b.bb[0]/Q)-1;x<=Math.floor(b.bb[2]/Q)+1;x++)for(let w=Math.floor(b.bb[1]/Q)-1;w<=Math.floor(b.bb[3]/Q)+1;w++)for(const p of P.get(x*1e6+w)||[])if(p.p[0]>b.bb[0]-120&&p.p[0]<b.bb[2]+120&&p.p[1]>b.bb[1]-120&&p.p[1]<b.bb[3]+120&&!/^(sfd|semi|garage|shed|town)/i.test(p.type))per.push(p);
+ // at its address, or within some 85 m with about as many storeys: the address of a large site can lie at its edge
+ const at=p=>p.p[0]>b.bb[0]-12&&p.p[0]<b.bb[2]+12&&p.p[1]>b.bb[1]-12&&p.p[1]<b.bb[3]+12,go=per.find(p=>begun(p.st)&&at(p)&&(!p.s||p.s>=4))||!per.some(at)&&per.find(p=>begun(p.st)&&p.iss>="2021"&&p.ss.some(s=>s>=8&&s*3.2>top*.8&&s*3.2<top*1.2)),pl=per.find(at);
+ // a steeple is too thin for the survey's highest 3%: with neither site nor new building, a quarter of the tall part standing is enough
+ const stood=shut||share>=.25&&!site&&!done&&!go||share>=.1&&lt>top*.7||share>=.5&&lt>top*.6;
+ // a surveyed building that a newer construction site has replaced: mapped as a site since 2024 over most of it, and a permit for the new building under way
+ if(!b.s){const g=site&&!site.land&&site.d>="2024"&&go&&!done&&top<60&&cov(site)>.7;add(g?"gone, site under way":stood?"stands in the survey":"measured by the City after the survey");if(g){rec.st="gone";rec.osm=site.id;rec.osmDate=site.d;rec.permit=go.st+" "+go.iss;rec.at=go.a;out.push(rec)}else if(stood){rec.st="stands";HT.push(rec)}continue}
+ if(stood){add("stands in the survey");rec.st="stands";HT.push(rec);continue}
+ // not there when the survey was flown
+ Object.assign(rec,{osm:(site||done)?.id,osmDate:(site||done)?.d,n:(site?.n||done?.n||"").slice(0,40),permit:go?go.st+" "+go.iss:pl?pl.st:"",at:(go||pl)?.a});
+ rec.st=site&&!(done&&done.d>site.d)?"building":done?"built":go?"building":"planned";if(rec.st==="building")rec.by=[site&&"osm",go&&"permit"].filter(Boolean).join("+");// neither a site nor a permit: a tall one would be on the map by now, a low one may simply not be mapped yet
+ if(rec.st==="planned"&&!pl&&top<30||y<2023&&rec.st==="planned")rec.st="unverified";add(rec.st+(rec.by?" ("+rec.by+")":"")+(b.s?" planning model":" surveyed"));out.push(rec)}
+fs.writeFileSync(OUT,JSON.stringify(out));if(ALLH)fs.writeFileSync(ALLH,JSON.stringify(HT));console.log("buildings of 12 m or more",ALL.length,"square without survey yet",none,cnt);
+for(const t of["building","built","planned","unverified","gone"]){const l=out.filter(o=>o.st===t).sort((a,b)=>b.top-a.top);console.log("\n"+t,l.length);for(const o of l.slice(0,t==="planned"?60:12)){const p=ll(o.x,o.y);console.log(" ",o.top,"m, survey",o.yr+":",o.seen,"share",o.share,"|",o.n||"",o.at||"","|",o.osm||"-",o.osmDate||"","|",o.permit||"-","|",p[1].toFixed(5)+","+p[0].toFixed(5),o.s?"plan":"surv")}}

@@ -1,0 +1,30 @@
+// Towers the city lacks or shows much too low, from OpenStreetMap of today: finished buildings only, never sites or proposals.
+// Writes them as squares for around/6-raise.mjs, which measures each one from the laser survey where it already stood then, and
+// otherwise builds it from its mapped storeys, with its podium and setbacks where OpenStreetMap has them as parts.
+// node 4-towers.mjs <list.v8> <around>      run in the folder that holds osm/; writes <around>/byt and byt/off.json
+import fs from "fs";import v8 from "v8";const[LIST,AR]=process.argv.slice(2),L=v8.deserialize(fs.readFileSync(LIST)),R=20037508.342789244,K=Math.cos(43.7*Math.PI/180),M=(x,y)=>[x/180*R,Math.log(Math.tan(Math.PI/4+y*Math.PI/360))*6378137];
+const inside=(x,y,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>y)!==(r[j][1]>y)&&x<(r[j][0]-r[i][0])*(y-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c};
+const Q=150,G=new Map(),grid=(m,b,v)=>{for(let x=Math.floor(b[0]/Q);x<=Math.floor(b[2]/Q);x++)for(let y=Math.floor(b[1]/Q);y<=Math.floor(b[3]/Q);y++){const k=x*1e6+y;(m.get(k)||m.set(k,[]).get(k)).push(v)}},near=(m,b)=>{const s=new Set();for(let x=Math.floor(b[0]/Q);x<=Math.floor(b[2]/Q);x++)for(let y=Math.floor(b[1]/Q);y<=Math.floor(b[3]/Q);y++)for(const v of m.get(x*1e6+y)||[])s.add(v);return[...s]};
+L.forEach((b,i)=>grid(G,b[4],i));const SQ=new Set(L.map(b=>Math.floor((b[0]+R)/(2*R)*8192)+"-"+Math.floor((R-b[1])/(2*R)*8192)));
+const num=s=>{const m=/^\s*([\d.]+)\s*(m|ft|')?/.exec(s||"");return m?+m[1]*(m[2]&&m[2]!=="m"?.3048:1):0};
+// a height, or storeys written the way the map tiles do, which 6-raise.mjs turns into metres
+const high=t=>{const h=num(t.height),n=+t["building:levels"]||0;return h>2&&h<560&&!(n&&h<n*2)?h:n>0&&n<95?Math.ceil(n*3.66-1e-6):0},met=h=>{const n=Math.round(h/3.66-.13);return Math.ceil(n*3.66-1e-6)===h?n*3.25:h};
+const ring=e=>{if(e.type==="way")return e.geometry;const o=e.members?.filter(m=>m.role==="outer"&&m.geometry);if(!o?.length)return null;const r=[...o[0].geometry],rest=o.slice(1),eq=(a,b)=>a.lon===b.lon&&a.lat===b.lat;while(!eq(r[0],r[r.length-1])){const i=rest.findIndex(m=>eq(m.geometry[0],r[r.length-1])||eq(m.geometry[m.geometry.length-1],r[r.length-1]));if(i<0)break;const m=rest.splice(i,1)[0].geometry;r.push(...(eq(m[0],r[r.length-1])?m:[...m].reverse()).slice(1))}return r};
+const E=new Map(),B=[],PG=new Map(),SG=new Map();for(const f of fs.readdirSync("osm"))for(const e of JSON.parse(fs.readFileSync("osm/"+f)).elements)E.set(e.type+"/"+e.id,e);
+for(const[id,e]of E){const t=e.tags||{},part=t["building:part"]&&t["building:part"]!=="no",site=t.building==="construction"||t.landuse==="construction";if(!t.building&&!part&&!site)continue;const g=ring(e);if(!g||g.length<4)continue;const ll=g.map(p=>[p.lon,p.lat]),r=ll.map(p=>M(...p)),b=[Math.min(...r.map(p=>p[0])),Math.min(...r.map(p=>p[1])),Math.max(...r.map(p=>p[0])),Math.max(...r.map(p=>p[1]))];
+ let a=0,cx=0,cy=0;for(let i=0,j=r.length-1;i<r.length;j=i++){const f=(r[j][0]-r[0][0])*(r[i][1]-r[0][1])-(r[i][0]-r[0][0])*(r[j][1]-r[0][1]);a+=f;cx+=f*(r[i][0]+r[j][0]-2*r[0][0]);cy+=f*(r[i][1]+r[j][1]-2*r[0][1])}if(!a)continue;let c=[cx/3/a+r[0][0],cy/3/a+r[0][1]];a=Math.abs(a/2)*K*K;if(!inside(...c,r)){const y=c[1],X=[];for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>y)!==(r[j][1]>y))X.push(r[i][0]+(y-r[i][1])/(r[j][1]-r[i][1])*(r[j][0]-r[i][0]));X.sort((p,q)=>p-q);if(X.length>1)c=[(X[0]+X[1])/2,y]}
+ const o={id,t,r,ll,b,a,c,h:high(t),min:num(t.min_height)||(+t["building:min_level"]||0)*3.25};if(site)grid(SG,b,o);else if(part)grid(PG,b,o);else B.push(o)}
+const out={},off=[],st={};let n=0;const say=[];const LL=(x,y)=>[+(x/R*180).toFixed(6),+(Math.atan(Math.sinh(y/6378137))*180/Math.PI).toFixed(6)];
+for(const o of B){if(o.a<150||/^(roof|no|ruins|proposed|demolished|bridge|silo|storage_tank|water_tower|chimney|tower|stadium)$/.test(o.t.building))continue;
+ const own=met(o.h);let parts=near(PG,o.b).filter(p=>p.h&&p.a>25&&inside(...p.c,o.r));
+ // parts far above the height the building itself is given belong to something else
+ if(own&&parts.some(p=>met(p.h)>own*1.3))parts=[];const pt=Math.max(0,...parts.map(p=>met(p.h))),h=Math.max(met(o.h),pt);if(h<18||h/Math.sqrt(o.a)>7)continue;const k=Math.floor((o.c[0]+R)/(2*R)*8192)+"-"+Math.floor((R-o.c[1])/(2*R)*8192);if(!SQ.has(k))continue;
+ if(near(SG,[...o.c,...o.c]).some(s=>inside(...o.c,s.r)&&s.t.building)){st.site=(st.site||0)+1;continue} // also mapped as a site
+ // what is drawn there: buildings with their middle in it, or that cover its middle
+ const on=near(G,o.b).filter(i=>{const q=L[i],b=q[4];return b[0]<o.b[2]&&b[2]>o.b[0]&&b[1]<o.b[3]&&b[3]>o.b[1]&&(inside(q[0],q[1],o.r)||o.c[0]>b[0]&&o.c[0]<b[2]&&o.c[1]>b[1]&&o.c[1]<b[3])}),top=Math.max(0,...on.map(i=>L[i][2]));
+ if(on.length&&!(top<h*.7&&h-top>8))continue;
+ const sw=p=>[p.ll.slice(0,-1)],H=o.h&&met(o.h)>=pt?o.h:parts.sort((a,b)=>met(b.h)-met(a.h))[0].h,J=out[k]??={l:[],tall:[]},c=LL(...o.c);J.l.push(["osm",sw(o),H]);// a fresh outline: mapped after the survey of 2023, so the survey may have caught the building half built
+  J.tall.push([c,H,o.ll,+o.id.split("/")[1]>11e8&&o.id[0]==="w"?1:0,parts.filter(p=>p.a<o.a*1.05).map(p=>[p.ll,p.h,p.min])]);n++;
+ off.push({k,c,h:+h.toFixed(1),id:o.id,d:(E.get(o.id).timestamp||"").slice(0,10),n:o.t.name||"",drawn:+top.toFixed(1),parts:parts.length,off:on.filter(i=>{const q=L[i];return inside(q[0],q[1],o.r)&&q[3]*K*K<o.a*2.2}).map(i=>[L[i][0],L[i][1],L[i][2]])});say.push([h.toFixed(0),top.toFixed(0),parts.length,o.t.name||o.t["addr:street"]||"",c[1]+","+c[0]].join(" | "))}
+fs.rmSync(AR+"/byt",{recursive:true,force:true});fs.mkdirSync(AR+"/byt");for(const k in out)fs.writeFileSync(AR+"/byt/"+k+".json",JSON.stringify(out[k]));fs.writeFileSync(AR+"/towers-off.json",JSON.stringify(off));
+console.log("towers absent or far too low",n,"with parts",off.filter(o=>o.parts).length,"squares",Object.keys(out).length,st);console.log(say.sort((a,b)=>parseFloat(b)-parseFloat(a)).slice(0,60).join("\n"));
